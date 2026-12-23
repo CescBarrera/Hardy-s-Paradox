@@ -1,0 +1,1113 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{physics}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{float}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots,fillbetween}
+\usepackage{listings}
+\lstset{language=Matlab, basicstyle=\ttfamily\scriptsize, keywordstyle=\color{elec}\bfseries, commentstyle=\color{black!55}\itshape, stringstyle=\color{posc}, breaklines=true, columns=fullflexible, keepspaces=true, showstringspaces=false, frame=single, rulecolor=\color{black!25}, numbers=left, numberstyle=\tiny\color{black!45}, xleftmargin=1.5em, framexleftmargin=1.5em}
+\usetikzlibrary{arrows.meta,calc,decorations.markings}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink]{cleveref}
+
+\setlist[itemize]{leftmargin=1.5em,itemsep=0.3em}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+\definecolor{posc}{RGB}{190,40,50}
+\definecolor{elec}{RGB}{30,80,170}
+
+\hypersetup{pdftitle={Generalized Hardy's Paradox}, pdfauthor={Cesc Barrera}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\nouppercase{\leftmark}}
+\fancyhead[R]{\small Generalized Hardy's Paradox}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+
+%=============================================================
+% Title page
+%=============================================================
+\begin{titlepage}
+\centering
+\vspace*{0.5cm}
+{\large\scshape Universitat Polit\`ecnica de Catalunya\par}
+\vspace{0.3cm}
+{\normalsize Degree in Engineering Physics\par}
+\vspace{2.2cm}
+\rule{\linewidth}{0.6pt}\par\vspace{0.5cm}
+{\Huge\bfseries Generalized Hardy's Paradox\par}
+\vspace{0.4cm}
+{\Large Local realism, weak values and the experiment with photons\par}
+\vspace{0.5cm}
+\rule{\linewidth}{0.6pt}\par
+\vspace{1.6cm}
+{\Large Cesc Barrera\par}
+\vspace{0.4cm}
+{\large December 2026\par}
+\vfill
+\begin{minipage}{0.92\linewidth}
+\small
+\setlength{\parskip}{0.4em}
+\begin{center}\textbf{Declaraci\'o d'autoria i \'us d'eines d'intel$\cdot$lig\`encia artificial}\end{center}
+\vspace{-0.3em}
+Aquest treball parteix del meu plantejament del problema f\'isic, de l'organitzaci\'o general del contingut i del desenvolupament inicial del model i de les seves equacions.
+
+Durant la seva elaboraci\'o, he utilitzat una eina d'intel$\cdot$lig\`encia artificial (Claude Opus 5.5, d'Anthropic) com a suport per a la revisi\'o de les derivacions matem\`atiques i la detecci\'o de possibles errors, la millora de la presentaci\'o i la maquetaci\'o del document, la creaci\'o i assist\`encia en simulacions a MATLAB, la generaci\'o i l'ajust del codi \LaTeX, i la revisi\'o i millora de la redacci\'o.
+
+La utilitzaci\'o d'aquesta eina ha estat un suport al meu proc\'es de treball i aprenentatge. El plantejament inicial, les decisions sobre el contingut i la selecci\'o de les modificacions que incorporo formen part del meu treball. Assumeixo la responsabilitat del document final i de comprovar que els resultats que hi presento siguin correctes i que en pugui explicar i justificar el contingut.
+\end{minipage}
+\end{titlepage}
+
+%=============================================================
+% Abstract and contents
+%=============================================================
+\pagenumbering{roman}
+\begin{abstract}
+\noindent
+Hardy's paradox shows, without the use of any inequality, that the predictions of quantum mechanics cannot be reproduced by a local realistic theory. In this work we study a generalized version of the paradox, with two fused Mach--Zehnder interferometers (one for an electron and one for a positron) with arbitrary beam splitters and a partial annihilation characterized by a probability $\eta$ and a phase $\varphi$. We compute the detection probabilities and the entanglement of the final state, and find that the probability of the paradoxical outcome is maximal when the reflectivity of the beam splitters equals the inverse of the golden ratio. We then analyse the paradox with weak measurements, obtaining the weak values of all the path occupations for general parameters, including the anomalous value $-1$ for the pair in the outer paths. All the results are checked numerically with MATLAB, with simulations of a Gaussian pointer from the weak to the strong regime, of two independent pointers whose correlation gives the joint weak values, and of the experiment run by run to estimate the number of repetitions needed. Finally, we compare the model with the photonic experiment of Lundeen and Steinberg, fit the efficiency of their two-photon switch, and discuss the ongoing debate about the interpretation of weak values.
+\end{abstract}
+
+\clearpage
+\tableofcontents
+\clearpage
+\listoffigures
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+
+%-------------------------------------------------------------
+\section{Introduction}
+
+Hardy's paradox \cite{hardy92} is one of the most striking results of quantum mechanics. It shows that some quantum predictions are totally incompatible with local realism, and it does it without needing any inequality (unlike Bell's theorem). In this work we are going to work with two Mach--Zehnder interferometers (one for an electron and one for a positron) which are fused and share a central path.
+
+Throughout this work we will try to keep apart three different things, since mixing them is what usually makes the paradox look more mysterious than it is:
+\begin{enumerate}[label=\arabic*.]
+  \item what quantum mechanics actually predicts (the maths);
+  \item what we would infer about the particles if we assume local realism;
+  \item what the contradiction between the two means physically.
+\end{enumerate}
+
+%-------------------------------------------------------------
+\section{Local realism}
+
+Before going into the setup it's worth saying what exactly we are going to contradict, because ``local realism'' is actually two different assumptions put together:
+\begin{itemize}
+  \item \textbf{Realism.} The particle has definite properties (for example, which path it took) before we measure them, whether we look or not. The measurement just reveals a value that was already there.
+  \item \textbf{Locality.} Nothing that happens in one place can instantly affect something that happens far away (in a spacelike separated region).
+\end{itemize}
+They are not the same thing, and Hardy's paradox doesn't rule out either of them alone. What it shows is that we can't keep both at the same time and still reproduce all the quantum predictions. It also doesn't mean that relativity is wrong or that we can send information faster than light.
+
+%-------------------------------------------------------------
+\section{Setup}\label{sec:setup}
+
+The experimental setup, two fused Mach--Zehnder interferometers that share their inner path, is shown in \cref{fig:setup}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  >=Stealth,
+  scale=1.05,
+  every node/.style={font=\small},
+  mid/.style={postaction={decorate},decoration={markings,mark=at position 0.55 with {\arrow{Stealth[length=2.2mm]}}}},
+  pbeam/.style={posc,thick,mid},
+  ebeam/.style={elec,thick,mid},
+  det/.style={draw=black!70,fill=black!5,rounded corners=1.5pt,minimum width=0.62cm,minimum height=0.62cm,inner sep=1pt},
+]
+% interaction region
+\fill[black!7,rounded corners=4pt] (1.25,-0.62) rectangle (5.75,0.62);
+\node[font=\scriptsize,black!60] at (3.5,0) {interaction region ($\eta,\ \varphi$)};
+
+% source
+\node[draw=black!70,fill=black!5,rounded corners=2pt,align=center,font=\scriptsize] (src) at (-2.5,0) {pair\\source};
+
+% ---------- positron interferometer ----------
+\draw[pbeam] (src.east) -- (0,1.8) node[pos=0.45,above left=-1pt] {$e^+$};
+\draw[pbeam] (0,1.8) -- (1.5,3.3);
+\draw[pbeam] (1.5,3.3) -- (5.5,3.3) node[midway,above] {$w_+$};
+\draw[pbeam] (5.5,3.3) -- (7,1.8);
+\draw[pbeam] (0,1.8) -- (1.5,0.3);
+\draw[pbeam] (1.5,0.3) -- (5.5,0.3) node[pos=0.2,above=-1pt,font=\footnotesize] {$u_+$};
+\draw[pbeam] (5.5,0.3) -- (7,1.8);
+
+% ---------- electron interferometer ----------
+\draw[ebeam] (src.east) -- (0,-1.8) node[pos=0.45,below left=-1pt] {$e^-$};
+\draw[ebeam] (0,-1.8) -- (1.5,-3.3);
+\draw[ebeam] (1.5,-3.3) -- (5.5,-3.3) node[midway,below] {$w_-$};
+\draw[ebeam] (5.5,-3.3) -- (7,-1.8);
+\draw[ebeam] (0,-1.8) -- (1.5,-0.3);
+\draw[ebeam] (1.5,-0.3) -- (5.5,-0.3) node[pos=0.2,below=-1pt,font=\footnotesize] {$u_-$};
+\draw[ebeam] (5.5,-0.3) -- (7,-1.8);
+
+% detectors
+\node[det] (Cp) at (8.25,3.05) {$C_+$};
+\node[det] (Dp) at (8.25,0.55) {$D_+$};
+\node[det] (Dm) at (8.25,-0.55) {$D_-$};
+\node[det] (Cm) at (8.25,-3.05) {$C_-$};
+\draw[posc,thick,->] (7,1.8) -- (Cp);
+\draw[posc,thick,->] (7,1.8) -- (Dp);
+\draw[elec,thick,->] (7,-1.8) -- (Dm);
+\draw[elec,thick,->] (7,-1.8) -- (Cm);
+
+% beam splitters
+\foreach \x/\y/\lab/\pos in {0/1.8/{BS$_1^+$}/left, 7/1.8/{BS$_2^+$}/left,
+                          0/-1.8/{BS$_1^-$}/left, 7/-1.8/{BS$_2^-$}/left}{
+  \coordinate (P) at (\x,\y);
+  \fill[cyan!25,draw=cyan!50!black] ($(P)+(-0.32,-0.06)$) rectangle ($(P)+(0.32,0.06)$);
+  \node[font=\scriptsize,\pos=7pt] at (P) {\lab};
+}
+
+% mirrors
+\foreach \x/\y/\ang in {1.5/3.3/22.5, 5.5/3.3/-22.5, 1.5/0.3/-22.5, 5.5/0.3/22.5,
+                   1.5/-3.3/-22.5, 5.5/-3.3/22.5, 1.5/-0.3/22.5, 5.5/-0.3/-22.5}{
+  \coordinate (P) at (\x,\y);
+  \draw[line width=1.8pt,black!75] ($(P)+(\ang:0.26)$) -- ($(P)+(\ang+180:0.26)$);
+}
+\end{tikzpicture}
+\caption{Setup of the two fused Mach--Zehnder interferometers. Each particle is split by a first beam splitter (BS$_1$) into an inner path $u$ and an outer path $w$, and both paths are recombined by a second one (BS$_2$) before the detectors $C$ and $D$. The inner paths $u_+$ and $u_-$ go through the same region, which is where the electron and the positron can meet.}
+\label{fig:setup}
+\end{figure}
+
+%-------------------------------------------------------------
+\section{State definition}
+
+\[
+\ket{\psi_\pm} = \alpha\ket{u_\pm} + i\beta\ket{w_\pm}
+\]
+where $\alpha$ and $\beta$ are probability amplitudes (so the probability of each path is $\alpha^2$ and $\beta^2$). $\ket{u_\pm}$ and $\ket{w_\pm}$ are orthonormal, therefore
+\[
+\braket{u}{u}=\braket{w}{w}=1, \qquad \braket{u}{w}=\braket{w}{u}=0 .
+\]
+The state of probabilities must be normalized, so $\alpha^2+\beta^2=1$, and for the sake of mathematical simplicity $\alpha,\beta\in\mathbb{R}$.
+
+It is of utmost importance to understand the meaning of the kets $\ket{\cdot}$. They are not a classical trajectory as we might be used to, instead they are a quantum state of a particle.
+
+Why are $u$ and $w$ orthonormal? They are orthogonal because the two arms of the interferometer are spatially separated, so the part of the wavefunction in $u$ and the part in $w$ don't overlap at all. If we put a detector in one of the arms we always find the particle in one arm or in the other, never in both. They are normalized because of Born's rule, since the probability of finding the particle somewhere has to be 1.
+
+For a bit more of mathematical rigour it's worth mentioning that the states are built in the Hilbert spaces $\mathcal{H}_\pm = \operatorname{span}\{\ket{u_\pm},\ket{w_\pm}\}$, so $\mathcal{H}_\pm \cong \mathbb{C}^2$.
+
+For this case the state-shift matrix of the beam splitter is
+\[
+B = \begin{pmatrix} \alpha & i\beta \\ i\beta & \alpha \end{pmatrix},
+\]
+which is unitary thanks to $\alpha^2+\beta^2=1$.
+
+For a bit of extra clarity, it's important to notice that, as it has been said, $\alpha$ and $\beta$ are the probability amplitudes of the particle taking one path or the other. The factor $i$ appears because of a phase shift of $\frac{\pi}{2}$ (phase shifts are expressed as $e^{i\theta}$, and $e^{i\pi/2}=i$) that the beam splitter gives to the reflected beam.
+
+%-------------------------------------------------------------
+\section{Detection operators}
+
+In the two interferometer system we have built we have two kinds of detectors, $C$ and $D$. To be able to easily and properly study the paradox they are built such that, when nothing disturbs the particle, there is constructive interference in $C$ and destructive interference in $D$. Again $C$ and $D$ will be orthonormal.
+\begin{align*}
+\ket{C_\pm} &= \ket{\psi_\pm} = \alpha\ket{u_\pm} + i\beta\ket{w_\pm}\\
+\ket{D_\pm} &= \beta\ket{u_\pm} - i\alpha\ket{w_\pm}
+\end{align*}
+And therefore
+\begin{align*}
+\ket{u_\pm} &= \alpha\ket{C_\pm} + \beta\ket{D_\pm}\\
+\ket{w_\pm} &= -i\beta\ket{C_\pm} + i\alpha\ket{D_\pm}
+\end{align*}
+We can check that $P(C)=1$ and $P(D)=0$, either plugging $\ket{u_\pm}$ and $\ket{w_\pm}$ into the original equation or by calculating
+\[
+\braket{D_\pm}{\psi_\pm} = \beta\alpha + (i\alpha)(i\beta) = 0, \qquad \braket{C_\pm}{\psi_\pm} = \alpha^2+\beta^2 = 1 .
+\]
+
+\paragraph{Why is $D$ dark?} If a detector can be reached through two paths with amplitudes $a_1$ and $a_2$, we have to add the amplitudes first and then square:
+\[
+P = |a_1+a_2|^2 = |a_1|^2 + |a_2|^2 + 2\,\mathrm{Re}(a_1^*a_2),
+\]
+where the last term is the interference term, and it can add or remove probability. For $D$ the path $u$ gives $a_1=\alpha\cdot\beta$ and the path $w$ gives $a_2=(i\beta)(i\alpha)=-\alpha\beta$, so $|a_1|^2+|a_2|^2=2\alpha^2\beta^2$ and the interference term is exactly $-2\alpha^2\beta^2$. Each path alone would send the particle to $D$, it's the two of them together that cancel. This is the key of the whole paradox: if something blocks one of the paths (like the other particle in $u$), the cancellation breaks and $D$ can click.
+
+\paragraph{A note on conventions.} Other references (and other parts of this work) write the second beam splitter in a different way and end up with $\ket{C}=-i\ket{\psi}$ instead of our $\ket{C}=\ket{\psi}$ ($\ket{D}$ is the same in both cases). Since it's only a phase all the probabilities are exactly the same, but some amplitudes change by a phase. For example, in the ideal case the amplitude of $\ket{C_-C_+}$ is $\frac34$ for us and $-\frac34$ with the other convention, so some signs may differ from those found in the literature.
+
+%-------------------------------------------------------------
+\section{The interaction system}
+
+Since we have 2 particles now, the Hilbert space of the system is $\mathcal{H} = \mathcal{H}_-\otimes\mathcal{H}_+$, so $\mathcal{H}\cong\mathbb{C}^4$, and it has an orthonormal basis
+\[
+\{\ket{u_-u_+},\ \ket{u_-w_+},\ \ket{w_-u_+},\ \ket{w_-w_+}\}.
+\]
+The notation $\ket{u_-u_+}$ means $\ket{u_-}\otimes\ket{u_+}$ and it means that the electron and the positron are both in the inner branch. We will always write the electron first.
+\[
+\ket{\Psi_0} = \ket{\psi_-}\otimes\ket{\psi_+} = \alpha^2\ket{u_-u_+} + i\alpha\beta\left(\ket{u_-w_+}+\ket{w_-u_+}\right) - \beta^2\ket{w_-w_+}
+\]
+
+Until this point (before the interaction), the state is still separable, since there is still no interaction between the particles. We can easily check this with the coefficient matrix (for a pure state of two particles like ours, the state is separable if and only if its determinant is zero):
+\[
+M_0 = \begin{pmatrix} \alpha^2 & i\alpha\beta \\ i\alpha\beta & -\beta^2 \end{pmatrix}
+\;\Rightarrow\; \det M_0 = -\alpha^2\beta^2 - (i\alpha\beta)^2 = 0
+\;\Rightarrow\; \text{No entanglement}
+\]
+
+The component $\ket{u_-u_+}$ symbolizes the situation in which both particles go through the middle lane and, as we know, when a particle and its antiparticle collide they annihilate. However, it's important to notice that the annihilation doesn't have to be total:
+\[
+\ket{u_-u_+} \;\longrightarrow\; \sqrt{\eta}\,\ket{\Gamma} + \sqrt{1-\eta}\,e^{i\varphi}\ket{u_-u_+}
+\]
+where $\eta$ is the probability of annihilation (so $\sqrt{\eta}$ is its amplitude), $\ket{\Gamma}$ is the state of the photons produced in the annihilation (in reality at least two photons, because of momentum conservation, but for us it's enough to know that $\ket{\Gamma}$ is orthogonal to every state with two surviving particles) and $\varphi$ is the phase shift induced by the non-annihilating interaction.
+
+A consequence of this interaction is the change of the space, since now we have a new orthonormal component. Now we are in $\mathcal{H}' = (\mathcal{H}_-\otimes\mathcal{H}_+)\oplus\operatorname{span}\{\ket{\Gamma}\}$, such that $\mathcal{H}'\cong\mathbb{C}^5$.
+\[
+\ket{\Psi_f} = \sqrt{\eta}\,\alpha^2\ket{\Gamma} + \alpha^2 e^{i\varphi}\sqrt{1-\eta}\,\ket{u_-u_+} + i\alpha\beta\left(\ket{u_-w_+}+\ket{w_-u_+}\right) - \beta^2\ket{w_-w_+}
+\]
+
+To be able to study the paradox properly we will define a wavefunction for the case in which the particles survive:
+\[
+\ket{\tilde{\psi}_{\text{surv}}} = \alpha^2 e^{i\varphi}\sqrt{1-\eta}\,\ket{u_-u_+} + i\alpha\beta\left(\ket{u_-w_+}+\ket{w_-u_+}\right) - \beta^2\ket{w_-w_+}
+\]
+We normalize it ($\braket{\psi_{\text{surv}}}{\psi_{\text{surv}}}=1$). Since
+\[
+\braket{\tilde{\psi}_{\text{surv}}}{\tilde{\psi}_{\text{surv}}} = \alpha^4(1-\eta) + 2\alpha^2\beta^2 + \beta^4 = (\alpha^2+\beta^2)^2 - \eta\alpha^4 = 1-\eta\alpha^4
+\]
+we get
+\[
+\ket{\psi_{\text{surv}}} = \frac{1}{\sqrt{1-\eta\alpha^4}}\ket{\tilde{\psi}_{\text{surv}}}
+\]
+
+A different basis of the space would be the one defined by the detector operators. To calculate the detection probabilities we will express the wavefunction in that basis:
+\begin{align*}
+\ket{u_-u_+} &= \beta^2\ket{D_-D_+} + \alpha\beta\left(\ket{D_-C_+}+\ket{C_-D_+}\right) + \alpha^2\ket{C_-C_+}\\
+\ket{w_-w_+} &= -\alpha^2\ket{D_-D_+} + \alpha\beta\left(\ket{D_-C_+}+\ket{C_-D_+}\right) - \beta^2\ket{C_-C_+}\\
+\ket{u_-w_+} &= i\alpha\beta\ket{D_-D_+} - i\beta^2\ket{D_-C_+} + i\alpha^2\ket{C_-D_+} - i\alpha\beta\ket{C_-C_+}\\
+\ket{w_-u_+} &= i\alpha\beta\ket{D_-D_+} + i\alpha^2\ket{D_-C_+} - i\beta^2\ket{C_-D_+} - i\alpha\beta\ket{C_-C_+}
+\end{align*}
+\begin{multline*}
+\ket{\psi_{\text{surv}}} = \frac{1}{\sqrt{1-\eta\alpha^4}}\Big[\left(\alpha^4\sqrt{1-\eta}\,e^{i\varphi}+2\alpha^2\beta^2+\beta^4\right)\ket{C_-C_+} \\
++ \alpha^3\beta\left(\sqrt{1-\eta}\,e^{i\varphi}-1\right)\left(\ket{C_-D_+}+\ket{D_-C_+}\right)
++ \alpha^2\beta^2\left(\sqrt{1-\eta}\,e^{i\varphi}-1\right)\ket{D_-D_+}\Big]
+\end{multline*}
+\[
+P(D_-,D_+\,|\,\text{surv}) = \frac{\alpha^4\beta^4\left|\sqrt{1-\eta}\,e^{i\varphi}-1\right|^2}{1-\eta\alpha^4}
+\]
+
+\subsection{The paradox}
+
+We now find an odd result. We see that in most cases $P(D_-,D_+)\neq0$, and what is the meaning of that? A detector $D$ can only click if the destructive interference of its interferometer has been broken, and the only thing that can break it is the other particle going through the inner branch $u$. Let's do the reasoning step by step, assuming local realism (so each particle really took one path or the other):
+\begin{enumerate}[label=(\arabic*)]
+  \item If the positron went through $w_+$, it never got close to the electron. So the electron interferometer behaves as if it were alone, and then $D_-$ can't click. This is where locality comes in: what the positron does in its own arm, far away, can't change what happens in the electron interferometer. So a click in $D_-$ means that the positron was not in $w_+$, it was in $u_+$:
+  \[
+  D_- \;\Longrightarrow\; u_+
+  \]
+  \item In the same way, a click in $D_+$ means that the electron went through the inner branch:
+  \[
+  D_+ \;\Longrightarrow\; u_-
+  \]
+  \item If both detectors click in the same run, putting (1) and (2) together:
+  \[
+  (D_-,D_+) \;\Longrightarrow\; (u_-,u_+)
+  \]
+  \item Therefore, $\ket{D_-D_+}$ would mean that both particles went through the inner branch at the same time, and there they meet.
+\end{enumerate}
+
+\paragraph{Case of total annihilation ($\eta=1$).} Here is where the paradox really shows up. In this scenario the two particles annihilate whenever they meet, so if both of them had gone through the middle we would get photons, not two particles reaching the detectors. Following the chain, $P(D_-,D_+)$ should be zero. However, quantum mechanics tells us that
+\[
+P(D_-,D_+\,|\,\text{surv}) = \frac{\alpha^4\beta^4}{1-\alpha^4} \neq 0 .
+\]
+And here we have Hardy's paradox.
+
+\paragraph{What is exactly in contradiction?} This doesn't mean that quantum mechanics is wrong. The maths is completely consistent: the final state is normalized and all the probabilities are non-negative and add up to 1 (we will check it in the next section). The steps (1)--(4) are not things we observe, nobody has seen the trajectories. In fact we can't measure the paths and the detectors in the same run without destroying the interference. They are inferences about what would have happened, and they only hold if we assume local realism. So what breaks is local realism, not quantum mechanics.
+
+\paragraph{Partial annihilation.} It's important to notice that for $\eta<1$ the contradiction is not that clean anymore. If the annihilation is not total, both particles can go through the middle and survive (with probability $1-\eta$), so getting $D_-D_+$ doesn't contradict anything by itself. A clear example is $\eta=0$ and $\varphi=\pi$: the particles don't annihilate at all, they only shift each other's phase, and still $P(D_-,D_+)=4\alpha^4\beta^4\neq0$. So $P(D_-,D_+)\neq0$ alone is not the paradox. What makes it a paradox is that it happens when both particles can't have been in the middle at the same time.
+
+\paragraph{Cases without paradox.} The cases with $P(D_-,D_+)=0$, where there is no paradox at all, are:
+\begin{itemize}
+  \item $\alpha=0$ or $\beta=0$ $\Rightarrow$ in those cases we don't have an interferometer at all, so it's quite obvious why we don't have a paradox.
+  \item $\eta=0$ and $\varphi=2\pi k$ $(k\in\mathbb{Z})$ $\Rightarrow$ in this case we have that the two particles don't interact at all, so nothing can break the interference and there is no paradox to study.
+\end{itemize}
+
+\subsection{Maximum probability of the paradox}
+
+For $\eta=1$, writing $x=\alpha^2$,
+\[
+P(D_-,D_+\,|\,\text{surv}) = \frac{x^2(1-x)^2}{1-x^2} = \frac{x^2(1-x)}{1+x}.
+\]
+Taking the derivative and making it zero we get $x^2+x-1=0$, so $x=\frac{\sqrt5-1}{2}\approx0.618$, the inverse of the golden ratio. Using $x^2=1-x$ the maximum is
+\[
+P_{\max} = \left(\frac{\sqrt5-1}{2}\right)^5 \approx 0.09 ,
+\]
+so in the best case about 9\% of the surviving pairs give the paradoxical result. Notice that the symmetric case $\alpha^2=\frac12$ is not the best one, it only gives $\frac{1}{12}\approx 8.3\%$. In Figure~\ref{fig:golden} we can see the whole curve, together with what happens when the annihilation is not total (taking $\varphi=0$, so $\tau=\sqrt{1-\eta}$). The less the particles annihilate, the smaller $P(D_-,D_+)$ gets (and, as we saw, for $\eta<1$ it's not even a strict paradox anymore), which again makes sense: the paradox lives on the annihilation.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.82\textwidth, height=6.2cm,
+  xmin=0, xmax=1, ymin=0, ymax=0.112,
+  xlabel={$\alpha^2$}, ylabel={$P(D_-,D_+\,|\,\text{surv})$},
+  yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2},
+  scaled y ticks=false,
+  legend style={at={(0.99,0.62)},anchor=east}, legend cell align=left,
+  legend style={font=\footnotesize,draw=none,fill=none},
+  tick label style={font=\footnotesize}, label style={font=\small},
+  axis lines=left,
+]
+\addplot[domain=0:0.999,samples=300,very thick,posc] {x^2*(1-x)/(1+x)};
+\addlegendentry{$\eta=1$}
+\addplot[domain=0:1,samples=300,thick,elec] {0.25*x^2*(1-x)^2/(1-0.75*x^2)};
+\addlegendentry{$\eta=0.75$}
+\addplot[domain=0:1,samples=300,thick,elec!50,dashed] {(1-sqrt(0.5))^2*x^2*(1-x)^2/(1-0.5*x^2)};
+\addlegendentry{$\eta=0.5$}
+\draw[densely dotted,black!60] (axis cs:0.618,0) -- (axis cs:0.618,0.0902);
+\fill[posc] (axis cs:0.618,0.0902) circle (2pt);
+\node[font=\scriptsize,anchor=south,align=center] at (axis cs:0.66,0.0925) {max at $\alpha^2=\frac{\sqrt5-1}{2}$ (inverse golden ratio), $\approx 9\%$};
+\fill[black!70] (axis cs:0.5,0.0833) circle (1.6pt);
+\node[font=\scriptsize,anchor=north west] at (axis cs:0.47,0.073) {symmetric case, $\frac{1}{12}$};
+\end{axis}
+\end{tikzpicture}
+\caption{Probability of the outcome $(D_-,D_+)$ among the surviving pairs, as a function of $\alpha^2$, for total annihilation (where it is the paradoxical outcome) and for two cases of partial annihilation ($\varphi=0$). The maximum is reached at the inverse of the golden ratio.}
+\label{fig:golden}
+\end{figure}
+
+%-------------------------------------------------------------
+\section{Final probabilities after the interaction}
+
+These are the probabilities over all the runs of the experiment, so together with $P(\Gamma)$ they add up to 1. If we only want the cases in which the particles survive we just have to divide by $1-\eta\alpha^4$, like we did before.
+\begin{align*}
+P(\Gamma) &= \eta\alpha^4\\
+P(C_-,C_+) &= \left|\alpha^4\sqrt{1-\eta}\,e^{i\varphi}+2\alpha^2\beta^2+\beta^4\right|^2\\
+P(C_-,D_+) &= \left|\alpha^3\beta\left(\sqrt{1-\eta}\,e^{i\varphi}-1\right)\right|^2\\
+P(D_-,C_+) &= \left|\alpha^3\beta\left(\sqrt{1-\eta}\,e^{i\varphi}-1\right)\right|^2\\
+P(D_-,D_+) &= \alpha^4\beta^4\left|\sqrt{1-\eta}\,e^{i\varphi}-1\right|^2
+\end{align*}
+Ideal and symmetric case, $\alpha^2=\beta^2=\frac12$ and $\eta=1$:
+\[
+P(\Gamma)=\tfrac14,\quad P(C_-,C_+)=\tfrac{9}{16},\quad P(C_-,D_+)=\tfrac{1}{16},\quad P(D_-,C_+)=\tfrac{1}{16},\quad P(D_-,D_+)=\tfrac{1}{16}
+\]
+and indeed $\frac14+\frac{9}{16}+3\cdot\frac{1}{16}=1$.
+
+\subsection{Entanglement of the final state}
+
+To make the expressions a bit shorter we will write $\tau=\sqrt{1-\eta}\,e^{i\varphi}$. The coefficient matrix of the surviving state is
+\[
+M = \frac{1}{\sqrt{1-\eta\alpha^4}}
+\begin{pmatrix}
+\alpha^4\tau+2\alpha^2\beta^2+\beta^4 & \alpha^3\beta(\tau-1)\\
+\alpha^3\beta(\tau-1) & \alpha^2\beta^2(\tau-1)
+\end{pmatrix}
+\]
+Although the matrix looks complicated, its determinant simplifies considerably:
+\begin{align*}
+\det M &= \frac{1}{1-\eta\alpha^4}\left[\left(\alpha^4\tau+2\alpha^2\beta^2+\beta^4\right)\alpha^2\beta^2(\tau-1) - \alpha^6\beta^2(\tau-1)^2\right]\\
+&= \frac{\alpha^2\beta^2(\tau-1)}{1-\eta\alpha^4}\left[\alpha^4\tau+2\alpha^2\beta^2+\beta^4-\alpha^4\tau+\alpha^4\right]\\
+&= \frac{\alpha^2\beta^2(\tau-1)}{1-\eta\alpha^4}\left(\alpha^2+\beta^2\right)^2
+= \frac{\alpha^2\beta^2(\tau-1)}{1-\eta\alpha^4}
+\end{align*}
+So $\det M\neq0$, which tells us that the system is entangled, whenever $\alpha,\beta\neq0$ and $\tau\neq1$. These are exactly the same cases in which $P(D_-,D_+)\neq0$. Careful, though: this doesn't mean that entanglement and paradox are the same thing. As we saw, for $\eta<1$ we can have $P(D_-,D_+)\neq0$ without a strict paradox, so there is entanglement without paradox. What does hold is the other direction: a separable state can always be described with local realism, so it could never give us a paradox, and entanglement is a necessary condition for it. In the ideal case the concurrence (a common measure of entanglement, $\mathcal{C}=2\abs{\det M}$) is $\mathcal{C}=\frac23$.
+
+If we think about it physically we can also reach the same conclusion. The interaction only acts on the component $\ket{u_-u_+}$, that is, what happens to one particle depends on where the other one is. An operation like that can't be written as something acting on the electron times something acting on the positron, and that is exactly what creates entanglement. In fact, for $\eta=0$ and $\varphi=\pi$ the interaction is just a controlled phase gate (the CZ gate of quantum computing), which is the classic example of an entangling gate.
+
+%-------------------------------------------------------------
+\section{From theory to experiment: weak measurements}
+
+One of the main differences between physics and mathematics is the requirement of experimental verification to finally validate a finding. In quantum physics measuring a parameter of an experiment alters it, which is highly inconvenient. That is where weak measurements come into play.
+
+Weak measurements \cite{aav88} are a way to extract data from a quantum system while barely altering it. This might seem to solve many of the problems of experimental quantum physics, but weak measurements come with an important drawback. The major downside of weak measurements is that every single result has a massive error (the less we disturb the system, the less information we get from each measurement), so to obtain a certain value we need to repeat the experiment many times and take the average. In most instances repeating the experiment can be really difficult and expensive, which makes weak measurements slow and expensive (but once we have enough data, the averages are perfectly reliable).
+
+What makes them really interesting for us is that they can be combined with post-selection: we weakly measure where the particles are and afterwards we only keep the runs in which, for example, $D_-$ and $D_+$ clicked. The average we get this way is called the weak value, and it lets us ask where the particles were in the paradoxical cases without destroying the paradox \cite{aharonov02}.
+
+In our case the problem is not only that antimatter is expensive to produce. The real problem is that nobody knows how to build two coherent interferometers, one for an electron and one for a positron, and make the particles meet in a controlled way in the middle. That is why, in reality, to check if Hardy's paradox holds, the experiment is carried out with photons \cite{lundeen09,yokota09}. However, following Hardy's original formulation, we will first develop the theory with the particle--antiparticle pair, and come back to photons in \cref{sec:photons}.
+
+\section{Weak values in Hardy's paradox}
+
+\subsection{Definition of the weak value}
+
+A weak measurement has three ingredients:
+\begin{itemize}
+  \item $\ket{\Psi}$ represents the preselected state, the one the system is in before the measurement.
+  \item $\bra{\Phi}$ represents the final state for which we select the realizations of the experiment (the postselection). We only keep the runs that end in $\ket{\Phi}$ and throw away the rest.
+  \item $\hat{A}$ is an observable (a Hermitian operator) whose value we want to know.
+\end{itemize}
+For $\ket{\Psi}$ and $\ket{\Phi}$ not orthogonal ($\braket{\Phi}{\Psi}\neq0$) the weak value is defined as
+\[
+A_w = \frac{\bra{\Phi}\hat{A}\ket{\Psi}}{\braket{\Phi}{\Psi}}
+\]
+so weak values are really nothing else than a relation between amplitudes: the amplitude of going from $\Psi$ to $\Phi$ with $\hat{A}$ in the middle, divided by the amplitude of going from $\Psi$ to $\Phi$ without it. For $\ket{\Phi}=\ket{\Psi}$ we get the usual quantum mechanics expected value $\expval{\hat{A}}$. However, in general $A_w$ can be a complex number, and it can even be outside the range of the eigenvalues of $\hat{A}$. Keep this in mind, because it will come back later.
+
+\paragraph{Derivation.} For this section we define an arbitrary measurement device (a pointer) with position $\hat{q}$, momentum $\hat{p}$ and initial state $\ket{\xi}$. We model the interaction by
+\[
+\hat{H} = g\,\delta(t-t_0)\,\hat{A}\otimes\hat{p}
+\]
+which symbolizes a very gentle tap at the time $t_0$, with $\hat{A}\otimes\hat{p}$ being the bond between the system and the device. Working with $\hbar=1$, the evolution operator is
+\[
+\hat{U} = e^{-i\int\hat{H}\,dt} = e^{-ig\hat{A}\otimes\hat{p}} .
+\]
+With a very small $g$ we barely get any information of the system, but we also barely perturb it. Now we let the system and the pointer interact and afterwards we postselect the system on $\bra{\Phi}$. Since $g$ is small we can expand the exponential to first order:
+\begin{align*}
+\bra{\Phi}\hat{U}\ket{\Psi}\ket{\xi} &\approx \left(\braket{\Phi}{\Psi} - ig\bra{\Phi}\hat{A}\ket{\Psi}\hat{p}\right)\ket{\xi}\\
+&= \braket{\Phi}{\Psi}\left(1-igA_w\hat{p}\right)\ket{\xi} \approx \braket{\Phi}{\Psi}\,e^{-igA_w\hat{p}}\ket{\xi}
+\end{align*}
+Notice that $\bra{\Phi}\hat{U}\ket{\Psi}$ only ``eats'' the system part, so what is left is a state of the pointer.
+
+The interpretation of this result is the following. An operator $e^{-ia\hat{p}}$ with $a$ real just moves the pointer a distance $a$ (the momentum is the generator of translations). So the real part of $A_w$ gives a mean displacement of the pointer
+\[
+\delta\expval{\hat{q}} = g\,\mathrm{Re}(A_w),
+\]
+while the imaginary part modifies the momentum of the pointer, $\delta\expval{\hat{p}} = 2g\,\mathrm{Im}(A_w)\,\mathrm{Var}(\hat{p})$ (for a pointer starting with a real wavefunction, like a Gaussian). So to do a weak measurement we require a very small $g$ and a not so small $\braket{\Phi}{\Psi}$, keeping the approximation valid. If $\braket{\Phi}{\Psi}$ is tiny, $A_w$ gets huge and $gA_w\hat{p}$ is no longer small. And since every single displacement is much smaller than the width of the pointer, we need to repeat the experiment many times and average, which is exactly the downside we talked about before.
+
+\subsection{Occupation projectors}
+
+Now, with the basics set, let's start with the paradox. To keep it simple, we just want an observable that answers ``Is the particle here?'' with a yes or a no. We define it as
+\[
+\hat{\Pi}_{u_-} = \ket{u_-}\bra{u_-}\otimes\hat{\mathbb{I}}_+
+\]
+The first factor asks whether the electron is in the inner path, and the second one (the identity) leaves the positron untouched. For example
+\begin{align*}
+\hat{\Pi}_{u_-}\ket{u_-w_+} &= \ket{u_-}\braket{u_-}{u_-}\otimes\hat{\mathbb{I}}_+\ket{w_+} = \ket{u_-}\otimes\ket{w_+} = \ket{u_-w_+}\\
+\hat{\Pi}_{u_-}\ket{w_-w_+} &= \ket{u_-}\braket{u_-}{w_-}\otimes\hat{\mathbb{I}}_+\ket{w_+} = 0
+\end{align*}
+If it gives back the input the answer is yes, if it gives 0 it's a no.
+
+In its matrix form (in the basis $\{\ket{u_-u_+},\ket{u_-w_+},\ket{w_-u_+},\ket{w_-w_+}\}$)
+\[
+\hat{\Pi}_{u_-} = \begin{pmatrix}1&0\\0&0\end{pmatrix}\otimes\begin{pmatrix}1&0\\0&1\end{pmatrix} =
+\begin{pmatrix}1&0&0&0\\0&1&0&0\\0&0&0&0\\0&0&0&0\end{pmatrix}
+\]
+Formally, this is what's called a projector. It's Hermitian, it satisfies $\hat{\Pi}^2=\hat{\Pi}$ (asking the same question twice gives the same answer) and it has eigenvalues 1 (for the electron in $u_-$) and 0 (for the electron in $w_-$).
+
+In a similar way we define
+\[
+\hat{\Pi}_{u_+} = \hat{\mathbb{I}}_-\otimes\ket{u_+}\bra{u_+}, \qquad
+\hat{\Pi}_{u_-u_+} = \hat{\Pi}_{u_-}\hat{\Pi}_{u_+}, \qquad
+\hat{\Pi}_{w_\pm} = \hat{\mathbb{I}}-\hat{\Pi}_{u_\pm}
+\]
+and the rest of joint ones in the same way (for example $\hat{\Pi}_{u_-w_+}=\hat{\Pi}_{u_-}\hat{\Pi}_{w_+}$). We can obviously see that
+\[
+\hat{\Pi}_{u_-} = \hat{\Pi}_{u_-u_+} + \hat{\Pi}_{u_-w_+}, \qquad
+\hat{\Pi}_{u_+} = \hat{\Pi}_{u_-u_+} + \hat{\Pi}_{w_-u_+}
+\]
+since if the electron is in $u_-$ the positron has to be either in $u_+$ or in $w_+$.
+
+\subsection{Pre- and postselection}
+
+\paragraph{Preselection.} As we mentioned before, the weak value is a relation between amplitudes, so we don't need the state to be normalized (any constant cancels between the numerator and the denominator). We take the surviving state right after the interaction, before the second beam splitters. The $\ket{\Gamma}$ part can be left out, since it's orthogonal to any postselection in which both particles are detected.
+\[
+\ket{\tilde{\psi}_{\text{surv}}} = \alpha^2 e^{i\varphi}\sqrt{1-\eta}\,\ket{u_-u_+} + i\alpha\beta\left(\ket{u_-w_+}+\ket{w_-u_+}\right) - \beta^2\ket{w_-w_+}
+\]
+So the coefficients in the path basis are
+\[
+c_{uu}=\alpha^2e^{i\varphi}\sqrt{1-\eta}, \qquad c_{uw}=c_{wu}=i\alpha\beta, \qquad c_{ww}=-\beta^2 .
+\]
+
+\paragraph{Postselection.} It is the joint detection in $\ket{D_-D_+}$ after the second beam splitters, represented by the bra $\bra{D_-D_+}$. The problem is that our projectors act on the paths, before the second beam splitters, so we have to write this bra in the path basis. At first glance this might look intimidating, but it's only saying that we must express everything in the same basis, which we already did when we related $\ket{u}$ and $\ket{w}$ with the $\ket{C}$ and $\ket{D}$ basis. Since $\bra{D_\pm} = \beta\bra{u_\pm} + i\alpha\bra{w_\pm}$,
+\[
+\bra{\Phi} = \bra{D_-}\otimes\bra{D_+} = \beta^2\bra{u_-u_+} + i\alpha\beta\left(\bra{u_-w_+}+\bra{w_-u_+}\right) - \alpha^2\bra{w_-w_+}
+\]
+The $i\cdot i=-1$ of the last term comes from multiplying the phases of both particles.
+
+\paragraph{The denominator.} Before putting any operator in the middle we need $\braket{\Phi}{\tilde{\psi}_{\text{surv}}}$, since it's the same for all the weak values. As always, to make it shorter we write $\tau=\sqrt{1-\eta}\,e^{i\varphi}$. Only the terms with the same ket in the bra and in the state survive (the rest are zero by orthogonality), so we just multiply the coefficients one by one:
+\begin{align*}
+\braket{\Phi}{\tilde{\psi}_{\text{surv}}} &= \beta^2\cdot\alpha^2\tau + (i\alpha\beta)(i\alpha\beta) + (i\alpha\beta)(i\alpha\beta) + (-\alpha^2)(-\beta^2)\\
+&= \alpha^2\beta^2\tau - 2\alpha^2\beta^2 + \alpha^2\beta^2 = \alpha^2\beta^2(\tau-1)
+\end{align*}
+This is a nice check: it's exactly the amplitude of $\ket{D_-D_+}$ we found before (without the normalization), so its squared modulus is $P(D_-,D_+)$. It's non-zero whenever $\alpha\beta\neq0$ and $\tau\neq1$ (in particular, whenever there is a paradox), so the postselection is possible and the weak values are well defined. When $\tau=1$ the denominator is zero, which makes sense, because we can't postselect on something that never happens.
+
+\subsection{Weak values of the occupations}
+
+\paragraph{Is the electron in the inner path?} The projector $\hat{\Pi}_{u_-}$ keeps the terms in which the electron is in $u_-$ and kills the rest:
+\[
+\hat{\Pi}_{u_-}\ket{\tilde{\psi}_{\text{surv}}} = \alpha^2\tau\ket{u_-u_+} + i\alpha\beta\ket{u_-w_+}
+\]
+\[
+\bra{\Phi}\hat{\Pi}_{u_-}\ket{\tilde{\psi}_{\text{surv}}} = \beta^2\alpha^2\tau + (i\alpha\beta)(i\alpha\beta) = \alpha^2\beta^2(\tau-1)
+\;\Rightarrow\;
+(\Pi_{u_-})_w = \frac{\alpha^2\beta^2(\tau-1)}{\alpha^2\beta^2(\tau-1)} = 1
+\]
+So the weak value of the occupation of $u_-$ is 1. Notice that, as long as the weak value is defined ($\alpha\beta\neq0$ and $\tau\neq1$), this doesn't depend on $\alpha$, $\beta$, $\eta$ or $\varphi$.
+
+\paragraph{Is the positron in the inner path?} Exactly the same, but now the projector acts on the second particle:
+\[
+\hat{\Pi}_{u_+}\ket{\tilde{\psi}_{\text{surv}}} = \alpha^2\tau\ket{u_-u_+} + i\alpha\beta\ket{w_-u_+}
+\;\Rightarrow\;
+(\Pi_{u_+})_w = \frac{\alpha^2\beta^2\tau-\alpha^2\beta^2}{\alpha^2\beta^2(\tau-1)} = 1
+\]
+Again, the weak value of the occupation of $u_+$ is 1. So far the weak values agree with the steps (1) and (2) of the paradox: a click in $D_-$ tells us the positron was in $u_+$, and a click in $D_+$ tells us the electron was in $u_-$.
+
+\paragraph{Are both of them in the inner path at the same time?} Now the projector only keeps one term:
+\[
+\hat{\Pi}_{u_-u_+}\ket{\tilde{\psi}_{\text{surv}}} = \alpha^2\tau\ket{u_-u_+}
+\;\Rightarrow\;
+(\Pi_{u_-u_+})_w = \frac{\alpha^2\beta^2\tau}{\alpha^2\beta^2(\tau-1)} = \frac{\tau}{\tau-1}
+\]
+In the case of total annihilation ($\eta=1$, so $\tau=0$) we get $(\Pi_{u_-u_+})_w=0$. So the weak occupations tell us: electron in the middle 1, positron in the middle 1, both of them together in the middle 0. For $\eta<1$ this value is no longer zero, which makes sense, since now both of them can be in the middle and survive.
+
+\paragraph{Are both of them in the outer path?} Here the result is far less intuitive:
+\[
+\hat{\Pi}_{w_-w_+}\ket{\tilde{\psi}_{\text{surv}}} = -\beta^2\ket{w_-w_+}
+\;\Rightarrow\;
+(\Pi_{w_-w_+})_w = \frac{(-\alpha^2)(-\beta^2)}{\alpha^2\beta^2(\tau-1)} = \frac{1}{\tau-1}
+\]
+which for $\eta=1$ gives $(\Pi_{w_-w_+})_w = -1$, a value outside the range of the eigenvalues of the projector, as anticipated in the definition.
+
+\paragraph{The mixed cases and the consistency check.} We could calculate the last two in the same way, but it's faster (and a good check) to use $\hat{\Pi}_{u_-}=\hat{\Pi}_{u_-u_+}+\hat{\Pi}_{u_-w_+}$. Since the weak value is linear in the operator,
+\[
+(\Pi_{u_-w_+})_w = (\Pi_{u_-})_w - (\Pi_{u_-u_+})_w = 1 - \frac{\tau}{\tau-1} = \frac{1}{1-\tau}
+\]
+and in the same way $(\Pi_{w_-u_+})_w = \frac{1}{1-\tau}$. If we calculate them directly we get the same, for example $\bra{\Phi}\hat{\Pi}_{u_-w_+}\ket{\tilde{\psi}_{\text{surv}}}=(i\alpha\beta)(i\alpha\beta)=-\alpha^2\beta^2$, and $\frac{-\alpha^2\beta^2}{\alpha^2\beta^2(\tau-1)}=\frac{1}{1-\tau}$.
+
+The four joint projectors cover all the possibilities, so they add up to the identity, $\hat{\Pi}_{u_-u_+}+\hat{\Pi}_{u_-w_+}+\hat{\Pi}_{w_-u_+}+\hat{\Pi}_{w_-w_+}=\hat{\mathbb{I}}$, and their weak values must add up to 1:
+\[
+\frac{\tau}{\tau-1} + \frac{2}{1-\tau} + \frac{1}{\tau-1} = \frac{\tau-2+1}{\tau-1} = 1 .
+\]
+For $\varphi\neq0,\pi$ (and $\eta<1$) the values are complex, so they would also show up in the momentum of the pointer. For $\varphi=0$ or $\pi$ $\tau$ is real, and the weak values are real too, as in the ideal case. Notice also that none of them depends on $\alpha$ or $\beta$ (again, as long as $\alpha\beta\neq0$ so that they are defined), only on the interaction.
+
+Putting everything together, we obtain \cref{tab:weak}.
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lcc}
+\toprule
+Occupation & Weak value (general) & Weak value ($\eta=1$)\\
+\midrule
+$u_-$ (electron in the middle) & $1$ & $1$\\
+$u_+$ (positron in the middle) & $1$ & $1$\\
+$u_-u_+$ & $\frac{\tau}{\tau-1}$ & $0$\\
+$u_-w_+$ & $\frac{1}{1-\tau}$ & $1$\\
+$w_-u_+$ & $\frac{1}{1-\tau}$ & $1$\\
+$w_-w_+$ & $\frac{1}{\tau-1}$ & $-1$\\
+\midrule
+Sum of the four joint ones & $1$ & $1$\\
+\bottomrule
+\end{tabular}
+\caption{Weak values of the path occupations for the postselection $(D_-,D_+)$, for general parameters and for total annihilation.}
+\label{tab:weak}
+\end{table}
+
+\subsection{Interpretation}
+
+Each one of the statements of the paradox is confirmed by the weak values: the weak occupation of $u_-$ is 1, the one of $u_+$ is 1, and the one of the pair $u_-u_+$ is 0. Classically this is impossible, if each particle is in the middle the pair has to be in the middle. Quantum mechanics solves it in a very strange way: the numbers add up thanks to the $-1$ of the pair in the outer paths. Each particle alone counts as being in the middle (through $u_-w_+$ and $w_-u_+$), and the ``$-1$ pair'' in $w_-w_+$ cancels the extra counting, so that the weak occupation of $w_-$ is zero:
+\[
+(\Pi_{w_-})_w = (\Pi_{w_-u_+})_w + (\Pi_{w_-w_+})_w = 1 - 1 = 0 .
+\]
+The $-1$ is not a negative probability, and it doesn't mean that there is ``minus one pair'' of particles flying around. It's a ratio of amplitudes conditioned on the preselection and the postselection. What it means experimentally is that, in the runs that end in $D_-D_+$, the pointer that measures the pair in the outer paths moves on average in the opposite direction to the one the interaction would normally push it \cite{aharonov02,lundeen09}.
+
+If $\hat{\Pi}_{u_-u_+}=\hat{\Pi}_{u_-}\hat{\Pi}_{u_+}$, why is $(\Pi_{u_-u_+})_w=0$ and not $1\cdot1=1$? Because weak values don't multiply. The weak value of a product is
+\[
+(AB)_w = \frac{\bra{\Phi}\hat{A}\hat{B}\ket{\Psi}}{\braket{\Phi}{\Psi}}
+\]
+which in general is not $A_wB_w$. Classically the occupations are 0 or 1 in every single run, so the occupation of the pair is just the product of both. But a weak value is not a value that the particle has in each run, it's a ratio of amplitudes, so there is no reason for it to multiply. And this is exactly the loophole that lets all the statements of the paradox be ``true'' at the same time.
+
+The big advantage is that, unlike the inferences (1)--(4), these values are not counterfactual: they can actually be measured, and since the measurement is weak it doesn't destroy the interference, so the paradoxical runs still happen.
+
+%-------------------------------------------------------------
+\section{Numerical verification with MATLAB}
+
+Doing all this algebra by hand with $\alpha$, $\beta$, $\eta$ and $\varphi$ makes it easy to lose a sign somewhere, so before going on we checked everything numerically with MATLAB. The idea is always the same: we calculate each result in two independent ways, once with the formulas of the previous sections and once with a direct simulation that only multiplies vectors and matrices, and we check that both agree. The simulation doesn't ``know'' any of our formulas, so if one of them were wrong the two results would not match. The codes are in \cref{app:codes}.
+
+\paragraph{State evolution (\texttt{State\_evolution.m}).} The state of the pair is a vector of 5 components, in the basis $\{\ket{u_-u_+},\ket{u_-w_+},\ket{w_-u_+},\ket{w_-w_+},\ket{\Gamma}\}$, and each element of the experiment is a matrix acting on it:
+\begin{itemize}
+  \item The first beam splitters give $\ket{\psi_-}\otimes\ket{\psi_+}$, which in MATLAB is just \texttt{kron(psi,psi)}, the Kronecker product (it keeps the order of our kets, electron first).
+  \item The interaction is the identity except for a $2\times2$ block mixing $\ket{u_-u_+}$ and $\ket{\Gamma}$. Its first column is our rule $\ket{u_-u_+}\to\tau\ket{u_-u_+}+\sqrt{\eta}\ket{\Gamma}$, and the second one (what would happen to $\ket{\Gamma}$, which starts empty) is chosen so that the whole matrix is unitary, as any quantum evolution must be. The code checks it.
+  \item The second beam splitters are just the change to the detector basis, $T\otimes T$ with $T$ having $\bra{C}$ and $\bra{D}$ as rows. $\ket{\Gamma}$ is left untouched, since photons don't go through our beam splitters.
+\end{itemize}
+The squared moduli of the final components give, for the ideal case, $\frac{1}{16}\left(9,1,1,1,4\right)$ for $(C_-C_+,\allowbreak C_-D_+,\allowbreak D_-C_+,\allowbreak D_-D_+,\allowbreak \Gamma)$, exactly our table, and the determinant of the surviving state gives $-\frac13$, as predicted by $\det M=\frac{\alpha^2\beta^2(\tau-1)}{1-\eta\alpha^4}$. To make sure the formulas are right in general, and not only in the case we already knew, the code repeats the comparison for 1000 random sets of $(\alpha,\eta,\varphi)$: the biggest difference is of the order of $10^{-16}$, which is just the precision of the computer.
+
+\paragraph{Weak values (\texttt{Weak\_values.m}).} Here we build the three ingredients of the weak value as vectors and matrices, all in the path basis:
+\begin{itemize}
+  \item The preselection is the same state of before, with the $\ket{u_-u_+}$ component multiplied by $\tau$ (we leave $\ket{\Gamma}$ out and don't normalize, as discussed).
+  \item The postselection is \texttt{kron(D,D)}, the ket $\ket{D_-D_+}$ written in the path basis, and its bra is obtained with MATLAB's conjugate transpose. Forgetting the conjugation changes the sign of every $i$, and with it all the results.
+  \item The projectors are built exactly as in the definitions, for example $\hat{\Pi}_{u_-}=\ket{u_-}\bra{u_-}\otimes\hat{\mathbb{I}}_+$ is \texttt{kron(Pu,I2)}.
+\end{itemize}
+The code reproduces all the values of the table, gives $\braket{\Phi}{\tilde{\psi}_{\text{surv}}}=-\frac14$ (whose squared modulus is again $P(D_-,D_+)=\frac{1}{16}$, so both codes are consistent with each other) and checks the completeness, the linearity and the non-multiplicativity of the weak values. The random test gives a maximum difference of $2.4\cdot10^{-14}$. It's a bit bigger than before because, when $\tau$ gets close to 1, the denominator $\alpha^2\beta^2(\tau-1)$ is almost zero, and dividing by a very small number amplifies the rounding errors.
+
+The code also gives us a comparison that is worth showing. If we calculate the ordinary expectation values $\bra{\psi_{\text{surv}}}\hat{\Pi}\ket{\psi_{\text{surv}}}$ of the joint occupations, without any postselection, we get the values of \cref{tab:nops}.
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lcc}
+\toprule
+Occupation & Without postselection & Weak value for $(D_-,D_+)$\\
+\midrule
+$u_-u_+$ & $0$ & $0$\\
+$u_-w_+$ & $\frac13$ & $1$\\
+$w_-u_+$ & $\frac13$ & $1$\\
+$w_-w_+$ & $\frac13$ & $-1$\\
+\bottomrule
+\end{tabular}
+\caption{Joint occupations of the surviving state without postselection, compared with the weak values for the postselection $(D_-,D_+)$ (ideal case).}
+\label{tab:nops}
+\end{table}
+Without postselection the values are ordinary probabilities, between 0 and 1. So the $-1$ is not a strange property of the state by itself, it appears when we keep only the runs that end in $D_-D_+$.
+
+Finally, Figure~\ref{fig:weak_eta} shows the joint weak values as a function of $\eta$. At $\eta=1$ we recover $0,1,-1$, and as the annihilation gets weaker the values grow without limit. The reason is the denominator again: with $\varphi=0$, $\tau=\sqrt{1-\eta}\to1$ when $\eta\to0$, so $D_-D_+$ becomes more and more unlikely and we are dividing by an almost zero amplitude. This is the warning we gave when building the definition ($\braket{\Phi}{\Psi}$ can't be too small), now in a plot. The total, of course, stays equal to 1 for every $\eta$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.82\textwidth, height=6.2cm,
+  xmin=0.2, xmax=1, ymin=-10, ymax=10,
+  xlabel={$\eta$}, ylabel={Weak value},
+  legend pos=north east, legend cell align=left,
+  legend style={font=\footnotesize,draw=none,fill=white,fill opacity=0.8,text opacity=1},
+  tick label style={font=\footnotesize}, label style={font=\small},
+  axis lines=left, grid=major, grid style={black!10},
+]
+\addplot[domain=0.2:1,samples=200,thick,elec] {sqrt(1-x)/(sqrt(1-x)-1)};
+\addlegendentry{$u_-u_+$}
+\addplot[domain=0.2:1,samples=200,thick,black!55] {1/(1-sqrt(1-x))};
+\addlegendentry{$u_-w_+=w_-u_+$}
+\addplot[domain=0.2:1,samples=200,very thick,posc] {1/(sqrt(1-x)-1)};
+\addlegendentry{$w_-w_+$}
+\addplot[domain=0.2:1,samples=2,thick,dashed,black] {1};
+\addlegendentry{Total}
+\end{axis}
+\end{tikzpicture}
+\caption{Joint weak occupations for the postselection $(D_-,D_+)$ as a function of the annihilation probability $\eta$ ($\varphi=0$, valid for any $\alpha$).}
+\label{fig:weak_eta}
+\end{figure}
+
+%-------------------------------------------------------------
+\section{Watching the pointer: from weak to strong}
+
+Up to now we have calculated the weak values directly with the formula. But in the lab nobody calculates $\bra{\Phi}\hat{A}\ket{\Psi}/\braket{\Phi}{\Psi}$, what they do is couple a pointer, postselect and look where the pointer ended. So let's do exactly that, and let's see what happens when the measurement is not that weak anymore (\texttt{Gaussian\_pointer.m}). We will use the observable that gives the most interesting result, $\hat{\Pi}_{w_-w_+}$, and a pointer that starts as a Gaussian of width $\sigma$ centered at $q=0$:
+\[
+\xi(q) = \left(2\pi\sigma^2\right)^{-1/4}e^{-q^2/4\sigma^2}
+\]
+so that $|\xi(q)|^2$ is a normal distribution with variance $\sigma^2$.
+
+\paragraph{The exact evolution.} This time we don't expand anything, we apply the whole $\hat{U}=e^{-ig\hat{A}\otimes\hat{p}}$. Since our projectors are diagonal in the path basis, on each basis state $\ket{k}$ the operator $\hat{A}$ is just a number $\lambda_k$ (0 or 1), and $e^{-ig\lambda_k\hat{p}}$ is a translation of the pointer:
+\[
+\hat{U}\ket{k}\ket{\xi} = \ket{k}\otimes e^{-ig\lambda_k\hat{p}}\ket{\xi}, \qquad e^{-ig\lambda_k\hat{p}}\,\xi(q) = \xi(q-g\lambda_k)
+\]
+So if the answer is ``no'' the pointer stays still, and if it's ``yes'' it moves a distance $g$. In the code this is done literally with the operator: in momentum space $\hat{p}$ is just a number, so we multiply by $e^{-ig\lambda_kp}$ and come back with a Fourier transform. After postselecting on $\bra{\Phi}$ the only thing left is a state of the pointer,
+\[
+f(q) = \sum_k \Phi_k^*\Psi_k\,\xi(q-g\lambda_k) = a\,\xi(q) + b\,\xi(q-g)
+\]
+with $a=\bra{\Phi}(\hat{\mathbb{I}}-\hat{A})\ket{\tilde{\psi}_{\text{surv}}}$ the amplitude of the part that doesn't move the pointer and $b=\bra{\Phi}\hat{A}\ket{\tilde{\psi}_{\text{surv}}}$ the amplitude of the part that does. Notice that $a+b=\braket{\Phi}{\tilde{\psi}_{\text{surv}}}$ and $A_w=\frac{b}{a+b}$. In the ideal case, $a=-\frac12$ and $b=\frac14$. So the final pointer is a superposition of two Gaussians, one that stayed at 0 and one that moved to $g$, and everything depends on how much they overlap.
+
+\paragraph{The exact result.} Squaring $f(q)$ and using the Gaussian integrals, where the overlap of the two Gaussians is $\int\xi(q)\xi(q-g)\,dq=e^{-g^2/8\sigma^2}\equiv x$, we get
+\[
+P(D_-,D_+) = |a|^2+|b|^2+2\,\mathrm{Re}(a^*b)\,x, \qquad
+\expval{\hat{q}} = \frac{g\,|b|^2 + g\,\mathrm{Re}(a^*b)\,x}{|a|^2+|b|^2+2\,\mathrm{Re}(a^*b)\,x}
+\]
+The terms with $x$ are the interference between ``the pointer didn't move'' and ``the pointer moved''. The simulation reproduces this formula up to the precision of the computer.
+
+\paragraph{The two limits.}
+\begin{itemize}
+  \item Weak coupling, $g\ll\sigma$. The two Gaussians overlap almost completely ($x\to1$) and their sum is, to first order, a single Gaussian displaced $gA_w$. The formula gives $\expval{\hat{q}}/g\to\mathrm{Re}\,\frac{b}{a+b}=\mathrm{Re}(A_w)=-1$. So the pointer really moves backwards, in the opposite direction to the one the interaction pushes it.
+  \item Strong coupling, $g\gg\sigma$. The Gaussians don't overlap at all ($x\to0$), so they can't interfere. We get two separated peaks, one at 0 with weight $|a|^2$ and one at $g$ with weight $|b|^2$, which is an ordinary projective measurement, and $\expval{\hat{q}}/g\to\frac{|b|^2}{|a|^2+|b|^2}=\frac15$, a perfectly normal probability between 0 and 1.
+\end{itemize}
+Figure~\ref{fig:pointer} shows the whole transition, and Figure~\ref{fig:pointer_shape} shows the pointer itself in both regimes.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=1.6cm},
+  width=0.48\textwidth, height=5.4cm,
+  xmode=log, xmin=0.01, xmax=10,
+  xlabel={$g/\sigma$},
+  tick label style={font=\footnotesize}, label style={font=\small},
+  axis lines=left, grid=major, grid style={black!10},
+]
+\nextgroupplot[ymin=-1.15, ymax=1.75, ytick={-1,0,0.2,1}, ylabel={$\expval{\hat{q}}/g$},
+  legend style={at={(0.03,0.99)},anchor=north west,font=\scriptsize,draw=none,fill=none,legend columns=2}, legend cell align=left]
+\addplot[domain=0.01:10,samples=2,thick,elec] {0};
+\addlegendentry{$u_-u_+$}
+\addplot[domain=0.01:10,samples=2,thick,black!55] {1};
+\addlegendentry{$u_-w_+=w_-u_+$}
+\addplot[domain=0.01:10,samples=200,very thick,posc] {(1/16 - exp(-x^2/8)/8)/(5/16 - exp(-x^2/8)/4)};
+\addlegendentry{$w_-w_+$}
+\addplot[domain=0.01:10,samples=2,densely dotted,black] {0.2};
+\addplot[domain=0.01:10,samples=2,densely dotted,black] {-1};
+\node[font=\scriptsize,anchor=south east] at (axis cs:9,-1) {$\mathrm{Re}(A_w)=-1$};
+\node[font=\scriptsize,anchor=south east] at (axis cs:9,0.2) {strong limit $\frac15$};
+\nextgroupplot[ymin=0, ymax=0.34, ylabel={$P(D_-,D_+)$},
+  yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2}, scaled y ticks=false]
+\addplot[domain=0.01:10,samples=200,very thick,posc] {5/16 - exp(-x^2/8)/4};
+\addplot[domain=0.01:10,samples=2,densely dotted,black] {1/16};
+\addplot[domain=0.01:10,samples=2,densely dotted,black] {5/16};
+\node[font=\scriptsize,anchor=south west] at (axis cs:0.012,0.0625) {$\frac{1}{16}$ (no measurement)};
+\node[font=\scriptsize,anchor=north west] at (axis cs:0.012,0.3125) {$\frac{5}{16}$};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Left: mean displacement of the pointer after postselecting on $(D_-,D_+)$, in units of $g$, as a function of the coupling strength (ideal case). Right: probability of the postselection when we measure $\hat{\Pi}_{w_-w_+}$ with a coupling $g$.}
+\label{fig:pointer}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=1.4cm},
+  width=0.48\textwidth, height=5cm,
+  xlabel={$q/\sigma$}, ymin=0,
+  tick label style={font=\footnotesize}, label style={font=\small},
+  axis lines=left, samples=300,
+]
+\nextgroupplot[xmin=-4, xmax=4, ylabel={$|\xi(q)|^2$}, title={\small $g/\sigma=0.3$},
+  legend style={at={(0.98,0.98)},anchor=north east,font=\scriptsize,draw=none,fill=none}, legend cell align=left]
+\addplot[domain=-4:4,thick,dashed,black] {exp(-x^2/2)/sqrt(2*pi)};
+\addlegendentry{before}
+\addplot[domain=-4:4,very thick,posc] {(-0.5*exp(-x^2/4) + 0.25*exp(-(x-0.3)^2/4))^2/sqrt(2*pi)/(5/16 - exp(-0.09/8)/4)};
+\addlegendentry{after}
+\draw[densely dotted] (axis cs:0,0) -- (axis cs:0,0.45);
+\nextgroupplot[xmin=-4, xmax=9, title={\small $g/\sigma=5$}]
+\addplot[domain=-4:9,thick,dashed,black] {exp(-x^2/2)/sqrt(2*pi)};
+\addplot[domain=-4:9,very thick,posc] {(-0.5*exp(-x^2/4) + 0.25*exp(-(x-5)^2/4))^2/sqrt(2*pi)/(5/16 - exp(-25/8)/4)};
+\draw[densely dotted] (axis cs:0,0) -- (axis cs:0,0.45);
+\draw[densely dotted] (axis cs:5,0) -- (axis cs:5,0.45);
+\end{groupplot}
+\end{tikzpicture}
+\caption{The pointer before the interaction and after postselecting on $(D_-,D_+)$, for $\hat{\Pi}_{w_-w_+}$. Left: weak coupling, a single Gaussian displaced to the left. Right: strong coupling, two separated peaks at $0$ and $g$ with weights $0.8$ and $0.2$.}
+\label{fig:pointer_shape}
+\end{figure}
+
+\paragraph{What we learn from the plots.}
+\begin{itemize}
+  \item The other two joint occupations give flat lines, $0$ and $1$ for any $g$. For $u_-u_+$ we have $b=0$ (that component was annihilated), so the pointer never moves, and for $u_-w_+$ we have $a=0$, so it always moves exactly $g$. In both cases there is nothing to interfere with, and the weak and the strong measurements agree. All the strange physics lives in $w_-w_+$, where both $a$ and $b$ are non-zero.
+  \item Measuring strongly changes the experiment. When $g\gg\sigma$ the pointer tells us whether the pair was in $w_-w_+$ or not, which is which-path information, and it destroys the interference. The probability of $D_-D_+$ goes from $|a+b|^2=\frac{1}{16}$ to $|a|^2+|b|^2=\frac{5}{16}$, so we would be studying a different situation from the one of the paradox. This is exactly why we need the measurement to be weak.
+  \item The cost of a weak measurement. In the weak regime each run moves the pointer only $-g$, much less than its width $\sigma$, so a single run tells us nothing. Averaging over $N$ runs the uncertainty of $\expval{\hat{q}}$ goes as $\sigma/\sqrt{N}$, so to resolve the displacement we need roughly $N\gg(\sigma/g)^2$ runs, and only $\frac{1}{16}$ of them survive the postselection. The ``repeat many times'' of the introduction, now with numbers.
+\end{itemize}
+
+\paragraph{The complex case.} With $\eta=0.5$ and $\varphi=\frac{\pi}{2}$ the weak value of $\hat{\Pi}_{w_-w_+}$ is complex, $A_w\approx-0.667-0.471\,i$, which lets us check the two formulas of the definition. With $g=0.01\,\sigma$ the code gives $\expval{\hat{q}}/g=-0.6667=\mathrm{Re}(A_w)$ and $\expval{\hat{p}}/\left(2g\,\mathrm{Var}(\hat{p})\right)=-0.4714=\mathrm{Im}(A_w)$, where $\mathrm{Var}(\hat{p})=\frac{1}{4\sigma^2}$ for our Gaussian. The reason is that $e^{-igA_w\hat{p}}=e^{-ig\,\mathrm{Re}(A_w)\hat{p}}\,e^{g\,\mathrm{Im}(A_w)\hat{p}}$: the first factor is a phase that moves $q$, and the second is real, so it doesn't move $q$ but reweights the distribution of momenta, shifting its mean.
+
+\paragraph{A note on units.} We have been working with $\hbar=1$. Putting it back, $\hat{U}=e^{-ig\hat{A}\otimes\hat{p}/\hbar}$, so $g$ has units of length (it's exactly how much the pointer moves when the answer is ``yes''). The displacement $\delta\expval{\hat{q}}=g\,\mathrm{Re}(A_w)$ doesn't change, and the momentum one becomes $\delta\expval{\hat{p}}=\frac{2g}{\hbar}\mathrm{Im}(A_w)\mathrm{Var}(\hat{p})$, with $\mathrm{Var}(\hat{p})=\frac{\hbar^2}{4\sigma^2}$.
+
+%-------------------------------------------------------------
+\section{Two pointers: asking about the pair}
+
+There is a small problem with what we have done so far. To measure $\hat{\Pi}_{w_-w_+}$ with a single pointer, the pointer has to interact with both particles at the same time, and that's not how the experiment works: each photon carries its own pointer (its polarization), and the two never talk to each other. With one pointer per particle, each pointer only knows about its own particle. Pointer 1 measures an occupation of the electron, $\hat{A}$ ($\hat{\Pi}_{u_-}$ or $\hat{\Pi}_{w_-}$), and pointer 2 one of the positron, $\hat{B}$ ($\hat{\Pi}_{u_+}$ or $\hat{\Pi}_{w_+}$). So where is the joint weak value $(AB)_w$? Hidden in the correlation between the two pointers (\texttt{Two\_pointers.m}).
+
+The evolution is the same as before, but now with two pointers. On each basis state $\ket{k}$, pointer 1 moves $g\lambda_k$ and pointer 2 moves $g\mu_k$, where $\lambda_k$ and $\mu_k$ are the eigenvalues of $\hat{A}$ and $\hat{B}$. After postselecting on $\bra{\Phi}$ the two pointers are left in the state
+\[
+f(q_1,q_2) = \sum_k \Phi_k^*\Psi_k\,\xi(q_1-g\lambda_k)\,\xi(q_2-g\mu_k)
+\]
+which is a wavefunction of two variables, and in general it can't be written as a product $f_1(q_1)f_2(q_2)$: the two pointers end up correlated, even though they never interacted. The code calculates it exactly on a $1024\times1024$ grid.
+
+Expanding to second order in $g$, Resch and Steinberg \cite{resch04} showed that
+\[
+\expval{\hat{q}_1\hat{q}_2} = \frac{g^2}{2}\,\mathrm{Re}\left[(AB)_w + A_w^*B_w\right]
+\quad\Longrightarrow\quad
+\mathrm{Re}\,(AB)_w = \frac{2\expval{\hat{q}_1\hat{q}_2}}{g^2} - \mathrm{Re}\left(A_w^*B_w\right)
+\]
+So the correlation gives us the joint weak value, but contaminated with the product of the single ones, which we have to subtract. Luckily, $A_w$ and $B_w$ can be read from each pointer separately, the real part from the position and the imaginary part from the momentum, as in the previous section.
+
+With $g=0.05\,\sigma$ the code gives the results of \cref{tab:twopointers}.
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lcccccc}
+\toprule
+Joint & $\mathrm{Re}A_w$ & $\mathrm{Re}B_w$ & $\frac{\expval{q_1}\expval{q_2}}{g^2}$ & $\frac{2\expval{q_1q_2}}{g^2}$ & Recovered & Exact\\
+\midrule
+$u_-u_+$ & $1.000$ & $1.000$ & $0.999$ & $0.999$ & $0.000$ & $0$\\
+$u_-w_+$ & $1.000$ & $0.000$ & $0.000$ & $1.000$ & $1.000$ & $1$\\
+$w_-u_+$ & $0.000$ & $1.000$ & $0.000$ & $1.000$ & $1.000$ & $1$\\
+$w_-w_+$ & $0.000$ & $0.000$ & $0.000$ & $-0.999$ & $-0.999$ & $-1$\\
+\bottomrule
+\end{tabular}
+\caption{Joint weak values recovered from the correlation of two pointers, $g=0.05\,\sigma$ (ideal case).}
+\label{tab:twopointers}
+\end{table}
+The small differences with the exact values (in the third or fourth decimal) are the terms of higher order in $g$.
+
+The row of $u_-u_+$ is the interesting one. Each pointer, on its own, moves as if its particle was in the middle ($A_w=B_w=1$). If we just multiplied the two displacements, or if we used the correlation without the correction, we would conclude that the pair is in the middle, with a value of 1. The right answer is 0. This is the non-multiplicativity of the weak values that we discussed before, but now read directly from two real pointers: $\expval{\hat{q}_1\hat{q}_2}$ is only half of $\expval{\hat{q}_1}\expval{\hat{q}_2}$, and that missing half is precisely what turns the 1 into a 0.
+
+Figure~\ref{fig:two_pointers} shows how the recovered joint weak values converge to $0,1,1,-1$ when $g\to0$ and move away from them when the coupling stops being weak. It also shows why measuring the joint values is so much harder: the displacement of each pointer grows as $g$, but the correlation grows as $g^2$. With $g=0.05\,\sigma$ (and measuring everything in units of $\sigma$) the correlation is about 40 times smaller than the single displacement, which is the problem we already mentioned for the real experiment.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=1.7cm},
+  width=0.48\textwidth, height=5.4cm,
+  xmode=log, xmin=0.01, xmax=3.2, xlabel={$g/\sigma$},
+  tick label style={font=\footnotesize}, label style={font=\small},
+  axis lines=left, grid=major, grid style={black!10},
+]
+\nextgroupplot[ymin=-1.3, ymax=1.75, ytick={-1,0,1}, ylabel={Recovered $\mathrm{Re}\,(AB)_w$},
+  legend style={at={(0.03,0.99)},anchor=north west,font=\scriptsize,draw=none,fill=none,legend columns=2}, legend cell align=left]
+\addplot[thick,elec] coordinates {(0.01000,-0.00000) (0.01220,-0.00000) (0.01487,-0.00000) (0.01814,-0.00000) (0.02212,-0.00000) (0.02698,-0.00000) (0.03290,-0.00000) (0.04013,-0.00000) (0.04894,-0.00000) (0.05968,-0.00000) (0.07279,-0.00000) (0.08877,-0.00000) (0.10826,-0.00000) (0.13204,-0.00000) (0.16103,-0.00000) (0.19638,-0.00000) (0.23950,-0.00000) (0.29209,-0.00000) (0.35622,-0.00001) (0.43444,-0.00003) (0.52983,-0.00008) (0.64617,-0.00025) (0.78805,-0.00078) (0.96108,-0.00234) (1.17210,-0.00657) (1.42946,-0.01675) (1.74333,-0.03694) (2.12611,-0.06695) (2.59294,-0.09703) (3.16228,-0.11473)};
+\addlegendentry{$u_-u_+$}
+\addplot[thick,black!55] coordinates {(0.01000,0.99999) (0.01220,0.99998) (0.01487,0.99997) (0.01814,0.99996) (0.02212,0.99994) (0.02698,0.99991) (0.03290,0.99986) (0.04013,0.99980) (0.04894,0.99970) (0.05968,0.99955) (0.07279,0.99934) (0.08877,0.99901) (0.10826,0.99853) (0.13204,0.99782) (0.16103,0.99675) (0.19638,0.99517) (0.23950,0.99281) (0.29209,0.98928) (0.35622,0.98403) (0.43444,0.97619) (0.52983,0.96449) (0.64617,0.94709) (0.78805,0.92140) (0.96108,0.88422) (1.17210,0.83254) (1.42946,0.76601) (1.74333,0.69024) (2.12611,0.61673) (2.59294,0.55544) (3.16228,0.50894)};
+\addlegendentry{$u_-w_+=w_-u_+$}
+\addplot[very thick,posc] coordinates {(0.01000,-0.99997) (0.01220,-0.99996) (0.01487,-0.99994) (0.01814,-0.99992) (0.02212,-0.99988) (0.02698,-0.99982) (0.03290,-0.99973) (0.04013,-0.99960) (0.04894,-0.99940) (0.05968,-0.99911) (0.07279,-0.99867) (0.08877,-0.99803) (0.10826,-0.99707) (0.13204,-0.99564) (0.16103,-0.99351) (0.19638,-0.99034) (0.23950,-0.98561) (0.29209,-0.97857) (0.35622,-0.96805) (0.43444,-0.95236) (0.52983,-0.92891) (0.64617,-0.89393) (0.78805,-0.84202) (0.96108,-0.76609) (1.17210,-0.65852) (1.42946,-0.51527) (1.74333,-0.34354) (2.12611,-0.16651) (2.59294,-0.01385) (3.16228,0.09684)};
+\addlegendentry{$w_-w_+$}
+\nextgroupplot[ymode=log, ylabel={Signal},
+  legend style={at={(0.97,0.03)},anchor=south east,font=\scriptsize,draw=none,fill=white,fill opacity=0.8,text opacity=1}, legend cell align=left]
+\addplot[very thick,elec] coordinates {(0.01000,0.00999987) (0.01220,0.0121955) (0.01487,0.0148731) (0.01814,0.0181386) (0.02212,0.0221208) (0.02698,0.0269771) (0.03290,0.032899) (0.04013,0.04012) (0.04894,0.0489244) (0.05968,0.059658) (0.07279,0.0727413) (0.08877,0.0886845) (0.10826,0.108105) (0.13204,0.131747) (0.16103,0.160503) (0.19638,0.195434) (0.23950,0.237779) (0.29209,0.28896) (0.35622,0.350534) (0.43444,0.424087) (0.52983,0.510977) (0.64617,0.611814) (0.78805,0.725488) (0.96108,0.847552) (1.17210,0.968128) (1.42946,1.07104) (1.74333,1.13892) (2.12611,1.1689) (2.59294,1.18863) (3.16228,1.24661)};
+\addlegendentry{$|\langle q_1\rangle|\propto g$}
+\addplot[very thick,posc] coordinates {(0.01000,4.99988e-05) (0.01220,7.43648e-05) (0.01487,0.000110605) (0.01814,0.000164504) (0.02212,0.000244665) (0.02698,0.000363881) (0.03290,0.000541172) (0.04013,0.000804807) (0.04894,0.0011968) (0.05968,0.00177954) (0.07279,0.00264565) (0.08877,0.00393247) (0.10826,0.00584334) (0.13204,0.00867865) (0.16103,0.0128807) (0.19638,0.0190972) (0.23950,0.0282695) (0.29209,0.0417488) (0.35622,0.0614364) (0.43444,0.0899224) (0.52983,0.130538) (0.64617,0.187105) (0.78805,0.262923) (0.96108,0.358092) (1.17210,0.464125) (1.42946,0.556453) (1.74333,0.592438) (2.12611,0.531845) (2.59294,0.380245) (3.16228,0.203367)};
+\addlegendentry{$|\langle q_1q_2\rangle|\propto g^2$}
+\end{groupplot}
+\end{tikzpicture}
+\caption{Left: joint weak values recovered from the correlation of two independent pointers, as a function of the coupling (ideal case). Right: size of the single displacement and of the correlation for the pointers of $\hat{\Pi}_{u_-}$ and $\hat{\Pi}_{u_+}$ ($\sigma=1$).}
+\label{fig:two_pointers}
+\end{figure}
+
+As a last check, the code repeats everything with $\eta=0.5$ and $\varphi=\frac{\pi}{2}$, where the single weak values are complex and the correction term needs their imaginary parts. The recovered values ($0.333$, $0.667$, $0.667$ and $-0.666$) agree with the real parts of the exact ones, so the method also works when the imaginary parts are not zero.
+
+%-------------------------------------------------------------
+\section{How many runs do we need?}
+
+Everything until now has been done with exact averages, as if we had repeated the experiment an infinite number of times. In the lab, of course, we can't, so let's simulate the experiment run by run, the way it really happens (\texttt{Monte\_Carlo.m}). In each run, with the pointer weakly coupled to $\hat{\Pi}_{w_-w_+}$:
+\begin{enumerate}[label=\arabic*.]
+  \item The pair ends in $C_-C_+$, $C_-D_+$, $D_-C_+$, $D_-D_+$ or annihilates, chosen at random with the exact probabilities.
+  \item If it ends in $D_-D_+$ (about one run out of 16) we keep it and read the pointer, which is a random number taken from the postselected distribution of the previous sections. If not, we throw it away.
+  \item After all the runs, the estimate of the weak value is the mean of the readings divided by $g$, with a standard error $s/(g\sqrt{n})$, where $s$ is the width of the readings and $n$ the number of kept runs.
+\end{enumerate}
+To draw the readings the code uses the inverse of the cumulative distribution: a uniform random number between 0 and 1, passed through the inverse of the cumulative distribution of the pointer, follows exactly the distribution of the pointer.
+
+\paragraph{Criterion for resolving the $-1$.} We will ask the estimate to be negative by at least 3 standard errors. No ordinary probability can be negative, so at that point the result can't be explained classically. Imposing $|\expval{\hat{q}}| = 3s/\sqrt{n}$, the number of kept runs needed is $n=(3s/\expval{\hat{q}})^2$, and dividing by $P(D_-,D_+)$ we get the total number of runs (\cref{tab:runs}).
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lccc}
+\toprule
+$g/\sigma$ & $\expval{\hat{q}}/g$ & Kept runs ($D_-D_+$) & Total runs\\
+\midrule
+$0.05$ & $-0.998$ & $\approx3\,600$ & $\approx58\,000$\\
+$0.1$ & $-0.993$ & $\approx900$ & $\approx14\,400$\\
+$0.2$ & $-0.971$ & $\approx230$ & $\approx3\,600$\\
+$0.5$ & $-0.836$ & $\approx40$ & $\approx610$\\
+$1$ & $-0.520$ & $\approx30$ & $\approx290$\\
+\bottomrule
+\end{tabular}
+\caption{Number of runs needed to resolve the $-1$ at 3 standard errors, for different couplings.}
+\label{tab:runs}
+\end{table}
+
+And here is the compromise every real experiment has to face. With a smaller $g$ the measurement is more faithful ($\expval{\hat{q}}/g\to-1$), but the number of runs grows as $1/g^2$. With a bigger $g$ we need far fewer runs, but what we measure is not the $-1$ anymore: with $g=\sigma$ we get $-0.52$, because the measurement is already disturbing the experiment (Figure~\ref{fig:pointer}). So there is no perfect $g$, we have to choose between statistical error and systematic error.
+
+As an example, a single experiment with $g=0.1\,\sigma$ and $10^6$ runs keeps about $63\,000$ of them and gives an estimate of about $-1.0\pm0.04$. But if we look at the histogram of the readings, it's practically identical to the initial pointer: width 1, shifted only $-0.1$. A single run tells us nothing at all, the $-1$ only appears after averaging thousands of them.
+
+Finally, the code repeats the whole experiment 100 times for each number of runs, and counts how many of them manage to resolve the $-1$. Since the estimate is (almost) Gaussian around $\expval{\hat{q}}/g$ with width $s/(g\sqrt{n})$, this fraction should be $F\!\left(\sqrt{N\,P(D_-,D_+)}\,|\expval{\hat{q}}|/s-3\right)$, with $F$ the cumulative normal distribution. Figure~\ref{fig:montecarlo} shows these expected curves (not the simulated points). To check how well the simulation follows them, we ran it for $g=0.1\,\sigma$ changing $M$ (the number of experiments per point in the code) from 100 to 2000: with $10^4$ runs $33\%$ of the experiments see the $-1$ (the curve gives $31\%$), and with $3\cdot10^4$ runs $93\%$ (the curve gives $91\%$). With 2000 experiments the statistical noise of these fractions is only about $1\%$, so the second difference is around 3 of those errors: part of it is noise, and part comes from the approximations of the curve (a Gaussian estimate, a fixed number of kept runs and an exactly known width $s$). So, for $g=0.1\,\sigma$, with $10^4$ runs only about a third of the experiments see the $-1$, and with $3\cdot10^4$ more than $90\%$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=1.7cm},
+  width=0.48\textwidth, height=5.4cm,
+  xmode=log, xmin=100, xmax=3e5, xlabel={Total number of runs},
+  tick label style={font=\footnotesize}, label style={font=\small},
+  axis lines=left, grid=major, grid style={black!10},
+]
+\nextgroupplot[ymin=-4, ymax=2, ylabel={Estimated weak value}, title={\small $g/\sigma=0.1$}]
+\addplot[name path=up,domain=100:3e5,samples=100,black!40] {-0.9925 + 0.995/(0.1*sqrt(x*0.0628))};
+\addplot[name path=dn,domain=100:3e5,samples=100,black!40] {-0.9925 - 0.995/(0.1*sqrt(x*0.0628))};
+\addplot[posc!25] fill between[of=up and dn];
+\addplot[domain=100:3e5,samples=2,very thick,posc] {-0.9925};
+\addplot[domain=100:3e5,samples=2,thick,black] {0};
+\node[font=\scriptsize,anchor=south east] at (axis cs:2.5e5,0) {ordinary probabilities $\geq 0$};
+\nextgroupplot[ymin=0, ymax=1.05, ylabel={Fraction that resolves the $-1$},
+  legend style={at={(0.97,0.03)},anchor=south east,font=\scriptsize,draw=none,fill=white,fill opacity=0.8,text opacity=1}, legend cell align=left]
+\addplot[very thick,posc] coordinates {(100.0,0.0020) (107.0,0.0020) (114.4,0.0021) (122.4,0.0021) (130.9,0.0021) (140.0,0.0022) (149.7,0.0022) (160.2,0.0022) (171.3,0.0023) (183.2,0.0023) (196.0,0.0024) (209.6,0.0024) (224.2,0.0025) (239.8,0.0025) (256.5,0.0026) (274.3,0.0026) (293.4,0.0027) (313.9,0.0027) (335.7,0.0028) (359.1,0.0029) (384.1,0.0029) (410.8,0.0030) (439.4,0.0031) (469.9,0.0032) (502.7,0.0033) (537.6,0.0034) (575.1,0.0035) (615.1,0.0036) (657.9,0.0037) (703.7,0.0038) (752.6,0.0039) (805.0,0.0041) (861.0,0.0042) (921.0,0.0044) (985.1,0.0046) (1053.6,0.0047) (1126.9,0.0049) (1205.4,0.0051) (1289.3,0.0054) (1379.0,0.0056) (1475.0,0.0059) (1577.6,0.0061) (1687.4,0.0064) (1804.8,0.0068) (1930.4,0.0071) (2064.8,0.0075) (2208.5,0.0079) (2362.2,0.0084) (2526.6,0.0089) (2702.4,0.0094) (2890.5,0.0100) (3091.7,0.0106) (3306.8,0.0113) (3537.0,0.0120) (3783.1,0.0128) (4046.4,0.0137) (4328.1,0.0147) (4629.3,0.0158) (4951.4,0.0170) (5296.0,0.0183) (5664.6,0.0197) (6058.8,0.0213) (6480.5,0.0231) (6931.5,0.0250) (7413.9,0.0272) (7929.9,0.0296) (8481.8,0.0322) (9072.1,0.0352) (9703.5,0.0385) (10378.8,0.0421) (11101.1,0.0462) (11873.7,0.0507) (12700.0,0.0558) (13583.9,0.0614) (14529.3,0.0677) (15540.4,0.0747) (16622.0,0.0825) (17778.8,0.0912) (19016.1,0.1009) (20339.5,0.1117) (21755.1,0.1238) (23269.1,0.1371) (24888.5,0.1520) (26620.7,0.1684) (28473.3,0.1865) (30455.0,0.2065) (32574.5,0.2285) (34841.5,0.2525) (37266.3,0.2786) (39859.9,0.3070) (42633.9,0.3376) (45601.1,0.3704) (48774.7,0.4054) (52169.2,0.4424) (55799.9,0.4812) (59683.3,0.5214) (63837.0,0.5629) (68279.8,0.6050) (73031.7,0.6473) (78114.4,0.6892) (83550.8,0.7301) (89365.6,0.7694) (95585.0,0.8064) (102237.2,0.8406) (109352.5,0.8715) (116962.9,0.8988) (125103.0,0.9224) (133809.6,0.9421) (143122.1,0.9581) (153082.7,0.9707) (163736.6,0.9802) (175131.9,0.9872) (187320.2,0.9920) (200356.9,0.9953) (214300.8,0.9973) (229215.1,0.9986) (245167.4,0.9993) (262229.9,0.9997) (280479.9,0.9999) (300000.0,0.9999)};
+\addlegendentry{$g/\sigma=0.05$}
+\addplot[very thick,black!55] coordinates {(100.0,0.0030) (107.0,0.0031) (114.4,0.0031) (122.4,0.0032) (130.9,0.0033) (140.0,0.0034) (149.7,0.0035) (160.2,0.0036) (171.3,0.0038) (183.2,0.0039) (196.0,0.0040) (209.6,0.0042) (224.2,0.0043) (239.8,0.0045) (256.5,0.0047) (274.3,0.0049) (293.4,0.0051) (313.9,0.0053) (335.7,0.0055) (359.1,0.0058) (384.1,0.0060) (410.8,0.0063) (439.4,0.0066) (469.9,0.0070) (502.7,0.0074) (537.6,0.0078) (575.1,0.0082) (615.1,0.0087) (657.9,0.0092) (703.7,0.0097) (752.6,0.0103) (805.0,0.0110) (861.0,0.0117) (921.0,0.0125) (985.1,0.0134) (1053.6,0.0143) (1126.9,0.0154) (1205.4,0.0165) (1289.3,0.0178) (1379.0,0.0191) (1475.0,0.0207) (1577.6,0.0224) (1687.4,0.0242) (1804.8,0.0263) (1930.4,0.0286) (2064.8,0.0312) (2208.5,0.0340) (2362.2,0.0371) (2526.6,0.0406) (2702.4,0.0445) (2890.5,0.0489) (3091.7,0.0537) (3306.8,0.0591) (3537.0,0.0651) (3783.1,0.0718) (4046.4,0.0793) (4328.1,0.0876) (4629.3,0.0970) (4951.4,0.1073) (5296.0,0.1189) (5664.6,0.1317) (6058.8,0.1459) (6480.5,0.1617) (6931.5,0.1791) (7413.9,0.1984) (7929.9,0.2195) (8481.8,0.2427) (9072.1,0.2680) (9703.5,0.2955) (10378.8,0.3252) (11101.1,0.3571) (11873.7,0.3913) (12700.0,0.4275) (13583.9,0.4656) (14529.3,0.5053) (15540.4,0.5463) (16622.0,0.5882) (17778.8,0.6305) (19016.1,0.6727) (20339.5,0.7140) (21755.1,0.7540) (23269.1,0.7920) (24888.5,0.8274) (26620.7,0.8597) (28473.3,0.8884) (30455.0,0.9135) (32574.5,0.9347) (34841.5,0.9522) (37266.3,0.9661) (39859.9,0.9768) (42633.9,0.9847) (45601.1,0.9903) (48774.7,0.9941) (52169.2,0.9966) (55799.9,0.9982) (59683.3,0.9991) (63837.0,0.9995) (68279.8,0.9998) (73031.7,0.9999) (78114.4,1.0000) (83550.8,1.0000) (89365.6,1.0000) (95585.0,1.0000) (102237.2,1.0000) (109352.5,1.0000) (116962.9,1.0000) (125103.0,1.0000) (133809.6,1.0000) (143122.1,1.0000) (153082.7,1.0000) (163736.6,1.0000) (175131.9,1.0000) (187320.2,1.0000) (200356.9,1.0000) (214300.8,1.0000) (229215.1,1.0000) (245167.4,1.0000) (262229.9,1.0000) (280479.9,1.0000) (300000.0,1.0000)};
+\addlegendentry{$g/\sigma=0.1$}
+\addplot[very thick,elec] coordinates {(100.0,0.0062) (107.0,0.0065) (114.4,0.0068) (122.4,0.0072) (130.9,0.0076) (140.0,0.0080) (149.7,0.0085) (160.2,0.0089) (171.3,0.0095) (183.2,0.0101) (196.0,0.0107) (209.6,0.0114) (224.2,0.0122) (239.8,0.0130) (256.5,0.0139) (274.3,0.0149) (293.4,0.0160) (313.9,0.0172) (335.7,0.0186) (359.1,0.0200) (384.1,0.0216) (410.8,0.0234) (439.4,0.0254) (469.9,0.0276) (502.7,0.0301) (537.6,0.0328) (575.1,0.0358) (615.1,0.0391) (657.9,0.0428) (703.7,0.0470) (752.6,0.0516) (805.0,0.0568) (861.0,0.0625) (921.0,0.0689) (985.1,0.0761) (1053.6,0.0841) (1126.9,0.0929) (1205.4,0.1029) (1289.3,0.1139) (1379.0,0.1262) (1475.0,0.1398) (1577.6,0.1549) (1687.4,0.1716) (1804.8,0.1901) (1930.4,0.2104) (2064.8,0.2328) (2208.5,0.2572) (2362.2,0.2837) (2526.6,0.3125) (2702.4,0.3435) (2890.5,0.3768) (3091.7,0.4121) (3306.8,0.4495) (3537.0,0.4885) (3783.1,0.5291) (4046.4,0.5707) (4328.1,0.6129) (4629.3,0.6551) (4951.4,0.6969) (5296.0,0.7375) (5664.6,0.7764) (6058.8,0.8130) (6480.5,0.8466) (6931.5,0.8769) (7413.9,0.9035) (7929.9,0.9263) (8481.8,0.9453) (9072.1,0.9607) (9703.5,0.9727) (10378.8,0.9817) (11101.1,0.9882) (11873.7,0.9927) (12700.0,0.9957) (13583.9,0.9976) (14529.3,0.9987) (15540.4,0.9994) (16622.0,0.9997) (17778.8,0.9999) (19016.1,0.9999) (20339.5,1.0000) (21755.1,1.0000) (23269.1,1.0000) (24888.5,1.0000) (26620.7,1.0000) (28473.3,1.0000) (30455.0,1.0000) (32574.5,1.0000) (34841.5,1.0000) (37266.3,1.0000) (39859.9,1.0000) (42633.9,1.0000) (45601.1,1.0000) (48774.7,1.0000) (52169.2,1.0000) (55799.9,1.0000) (59683.3,1.0000) (63837.0,1.0000) (68279.8,1.0000) (73031.7,1.0000) (78114.4,1.0000) (83550.8,1.0000) (89365.6,1.0000) (95585.0,1.0000) (102237.2,1.0000) (109352.5,1.0000) (116962.9,1.0000) (125103.0,1.0000) (133809.6,1.0000) (143122.1,1.0000) (153082.7,1.0000) (163736.6,1.0000) (175131.9,1.0000) (187320.2,1.0000) (200356.9,1.0000) (214300.8,1.0000) (229215.1,1.0000) (245167.4,1.0000) (262229.9,1.0000) (280479.9,1.0000) (300000.0,1.0000)};
+\addlegendentry{$g/\sigma=0.2$}
+\end{groupplot}
+\end{tikzpicture}
+\caption{Left: expected spread of the estimate of the weak value after $N$ runs (the band is one standard error around the mean). Right: expected fraction of experiments that resolve the $-1$ at 3 standard errors, as a function of the total number of runs (the Monte Carlo of the code scatters around these curves).}
+\label{fig:montecarlo}
+\end{figure}
+
+%-------------------------------------------------------------
+\section{The experiment with photons}\label{sec:photons}
+
+As we said, in reality the experiment is done with photons. The one we will follow is the experiment of Lundeen and Steinberg \cite{lundeen09} (Yokota and his group did a very similar one the same year \cite{yokota09}). Most of the work is already done, so here we will only comment on what changes.
+
+\paragraph{The particles.} Instead of an electron and a positron we have a pair of photons created at the same time in a nonlinear crystal (spontaneous parametric down-conversion). One has horizontal polarization and plays the role of the electron, and the other one has vertical polarization and plays the role of the positron. The polarization is just a label, so that a polarizing beam splitter can send each photon to its own interferometer. The beam splitters are 50:50, so we are in the symmetric case $\alpha=\beta=\frac{1}{\sqrt2}$.
+
+\paragraph{The ``annihilation''.} Photons don't annihilate with each other, so we need something that removes the pair when both photons are in the inner paths, but lets a single photon pass. In the experiment this is done with a quantum interference trick: the inner paths go back through the same crystal that created the pair, and the amplitude of creating a new pair there is tuned to interfere destructively with the pair that arrives. If both photons come through the inner paths, both disappear. If only one comes, it passes as if nothing happened. So it does exactly the job of $\ket{\Gamma}$, it takes the $\ket{u_-u_+}$ component out of the game. In our language this is $\eta=1$ (in reality this switch works $85\pm3\%$ of the times, so $\eta$ is a bit less than 1).
+
+\paragraph{The states.} Nothing new here, we just plug $\alpha=\beta=\frac{1}{\sqrt2}$ and $\tau=0$:
+\begin{align*}
+\ket{\tilde{\psi}_{\text{surv}}} &= \frac12\left(i\ket{u_-w_+}+i\ket{w_-u_+}-\ket{w_-w_+}\right)\\
+\bra{\Phi} &= \frac12\left(\bra{u_-u_+}+i\bra{u_-w_+}+i\bra{w_-u_+}-\bra{w_-w_+}\right)
+\end{align*}
+\[
+\braket{\Phi}{\tilde{\psi}_{\text{surv}}} = \frac14\left(-1-1+1\right) = -\frac14 = \alpha^2\beta^2(\tau-1)
+\]
+This is the amplitude, so the probability is its squared modulus, $P(D_-,D_+)=\left|-\frac14\right|^2=\frac{1}{16}$, as we already knew.
+And since the weak values we found don't depend on $\alpha$ and $\beta$, we don't need to calculate anything else: the predictions are the $\eta=1$ column of the table, $1,1,0,1,1,-1$.
+
+\paragraph{The pointer.} This is the big difference. Instead of an extra device with a position $\hat{q}$ and a momentum $\hat{p}$, the pointer is the polarization of the photon itself. A half-wave plate placed in an arm rotates the polarization only if the photon goes through that arm, so the interaction is
+\[
+\hat{U} = e^{-ig\hat{\Pi}\otimes\hat{\sigma}_y}
+\]
+where $\hat{\Pi}$ is the occupation projector of that arm and $\hat{\sigma}_y$ (a Pauli matrix) generates rotations of the polarization, in the same way $\hat{p}$ generates translations of $\hat{q}$. The derivation of before works the same changing $\hat{p}$ by $\hat{\sigma}_y$. For the horizontal photon, since $\hat{\sigma}_y\ket{H}=i\ket{V}$, after the postselection the polarization is
+\[
+\left(1-ig(\Pi)_w\hat{\sigma}_y\right)\ket{H} = \ket{H} + g\,(\Pi)_w\ket{V}
+\]
+So to first order the polarization is rotated by an angle $g\,\mathrm{Re}(\Pi)_w$, and the imaginary part would appear as a small phase between $H$ and $V$ (a bit of elliptical polarization). A strong measurement would rotate the polarization $90^\circ$, so that $H$ and $V$ tell us the arm with certainty. In the experiment they rotated it only $20^\circ$, small enough to keep the measurement weak.
+
+\paragraph{Joint occupations.} For the single ones it's enough to look at the polarization of one photon. For the joint ones (like $u_-u_+$ or $w_-w_+$) we need the correlation between the polarizations of both photons, measured in coincidence, and this signal is of order $g^2$ instead of $g$, so it's even smaller. This is exactly the two-pointer method we simulated before, with the correction term included.
+
+\paragraph{Repetitions.} Here we see in practice the downside we talked about. Only the runs that end in $D_-D_+$ are kept, and each joint weak value needed 8 different coincidence measurements, each one counting a few hundred coincidences during 420 seconds. It's the compromise of the Monte Carlo section in real life: the rotation has to be small enough not to destroy the interference, but big enough to see something with a reasonable number of runs.
+
+\paragraph{Results.} Comparing with our predictions (\cref{tab:lundeen}):
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lcc}
+\toprule
+Occupation & Measured & Predicted\\
+\midrule
+$u_-$ & $0.926\pm0.015$ & $1$\\
+$w_-$ & $-0.078\pm0.020$ & $0$\\
+$u_+$ & $0.924\pm0.024$ & $1$\\
+$w_+$ & $0.087\pm0.023$ & $0$\\
+\midrule
+$u_-u_+$ & $0.245\pm0.068$ & $0$\\
+$u_-w_+$ & $0.641\pm0.083$ & $1$\\
+$w_-u_+$ & $0.719\pm0.074$ & $1$\\
+$w_-w_+$ & $-0.759\pm0.083$ & $-1$\\
+\bottomrule
+\end{tabular}
+\caption{Weak values measured by Lundeen and Steinberg \cite{lundeen09} compared with the predictions of the ideal model.}
+\label{tab:lundeen}
+\end{table}
+The single occupations are very close to the predictions. The joint ones are further away, mainly because the switch only removes the pair $85\%$ of the times and the interferometers are not perfect. But the important thing is there: the pair in the outer paths is clearly negative, about 9 times its error away from zero. And the classical intuition fails just like we said. If each photon is in the middle about $93\%$ of the times, classically the pair would have to be in the middle at least $0.93+0.92-1\approx85\%$ of the times, and the measured value is $0.245$.
+
+It's important not to overinterpret it, though. Nobody has seen any hidden classical trajectory. What is measured is the average rotation of a very gently coupled pointer, only in the runs that end in the selected detectors. The paradox doesn't disappear, but now it's not just a thought experiment, it's something we can measure in the lab.
+
+%-------------------------------------------------------------
+\section{Fitting the imperfect switch}
+
+The measured values are close to $1,0,1,-1$, but not exactly, and the authors attribute it mainly to the switch, which only removes the pair $85\pm3\%$ of the times. We already have a model for that, the partial annihilation $\ket{u_-u_+}\to\sqrt{\eta}\ket{\Gamma}+\tau\ket{u_-u_+}$, so the natural question is: which $\eta$ and $\varphi$ reproduce the data? (\texttt{Fit\_eta.m}). To answer it we use the usual
+\[
+\chi^2 = \sum_{\text{joint}}\left(\frac{\text{measured}-\text{model}}{\text{error}}\right)^2
+\]
+over the four joint occupations. We leave the single ones out because, as we saw, in our model they are always exactly 1 and 0, whatever $\eta$ and $\varphi$ are, so they can't tell us anything about the switch.
+
+The ideal model ($\eta=1$) doesn't work: it gives $\chi^2=54.5$ for 4 points. The pair in the middle, for example, was measured as $0.245\pm0.068$, which is 3.6 errors away from 0.
+
+Before fitting there is something worth noticing. In our model the real parts of the joint weak values always satisfy $(u_-u_+)+(u_-w_+)=1$ and $(w_-w_+)=-(u_-w_+)$, so all four depend on a single number, $X=\mathrm{Re}\,\frac{1}{1-\tau}$. The data can only fix $X$ (they give $X\approx0.722$), not $\eta$ and $\varphi$ separately: there is a whole family of $(\eta,\varphi)$ that fits equally well. Writing it as a condition on $\tau$, the values of $\tau$ with $\mathrm{Re}\frac{1}{1-\tau}=X$ form a circle in the complex plane, and the point of that circle closest to the origin (the smallest $|\tau|$, so the biggest $\eta$) is on the negative real axis, at $\varphi=\pi$.
+
+So, within our model, the data tell us something quite concrete: the switch can't be better than a certain $\eta_{\max}$, and that maximum is reached with $\varphi=\pi$. Fitting with $\varphi=\pi$:
+\[
+\eta = 0.852\,^{+0.049}_{-0.065}, \qquad \chi^2=1.39 \text{ for 3 degrees of freedom}
+\]
+which is a very good fit, and agrees with the $85\pm3\%$ that the authors measured independently for their switch. On the other hand, with $\varphi=0$ it's impossible: $(u_-w_+)=\frac{1}{1-\sqrt{1-\eta}}\geq1$ for any $\eta$, while the measured value is $0.641$. Figure~\ref{fig:fit} shows the $\chi^2$ as a function of $\eta$ and the comparison between data and models.
+
+A possible interpretation (and only that, we have not tested it) is that $\varphi=\pi$ means that when the switch fails, what is left of $\ket{u_-u_+}$ has the opposite sign. This would be natural for a switch that works by destructive interference: if the cancellation goes slightly too far, the leftover amplitude changes sign.
+
+\paragraph{Completeness of the data.} Completeness says that $(u_-)+(w_-)$, $(u_+)+(w_+)$ and the sum of the four joint occupations should all be exactly 1. In the data they are $0.848$, $1.011$ and $0.846$. The positron sum is compatible with 1, but the electron one and the joint one are clearly below it, and by a similar amount. In our model these sums are 1 for any $\eta$ and $\varphi$, so the deviation can't come from the switch: it must come from other imperfections of the experiment (the interferometers, the noise, \dots), and since it affects the electron but not the positron, it's not even the same for both particles. With this model we can't explain it, so we prefer not to read anything more into it.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=1.7cm},
+  width=0.48\textwidth, height=5.4cm,
+  tick label style={font=\footnotesize}, label style={font=\small},
+  axis lines=left, grid=major, grid style={black!10},
+]
+\nextgroupplot[xmin=0.5, xmax=1, ymin=0, ymax=20, xlabel={$\eta$}, ylabel={$\chi^2$}, title={\small $\varphi=\pi$}]
+\fill[black!10] (axis cs:0.82,0) rectangle (axis cs:0.88,20);
+\addplot[domain=0.5:1,samples=300,very thick,posc]
+  {((0.245 - sqrt(1-x)/(1+sqrt(1-x)))/0.068)^2 + ((0.641 - 1/(1+sqrt(1-x)))/0.083)^2 + ((0.719 - 1/(1+sqrt(1-x)))/0.074)^2 + ((-0.759 + 1/(1+sqrt(1-x)))/0.083)^2};
+\addplot[domain=0.5:1,samples=2,densely dotted,black] {2.39};
+\node[font=\scriptsize,anchor=south,align=center] at (axis cs:0.85,13) {switch\\ $0.85\pm0.03$};
+\node[font=\scriptsize,anchor=south west] at (axis cs:0.51,2.4) {$\chi^2_{\min}+1$};
+\nextgroupplot[xmin=0.5, xmax=8.5, ymin=-1.2, ymax=1.2, ylabel={Weak value},
+  xtick={1,...,8}, xticklabels={$u_-$,$w_-$,$u_+$,$w_+$,$u_-u_+$,$u_-w_+$,$w_-u_+$,$w_-w_+$},
+  x tick label style={font=\scriptsize,rotate=45,anchor=east},
+  legend style={at={(0.03,0.03)},anchor=south west,font=\scriptsize,draw=none,fill=white,fill opacity=0.8,text opacity=1}, legend cell align=left]
+\addplot[only marks,mark=*,mark size=1.6pt,black,error bars/.cd,y dir=both,y explicit]
+  coordinates {(1,0.926)+-(0,0.015) (2,-0.078)+-(0,0.020) (3,0.924)+-(0,0.024) (4,0.087)+-(0,0.023)
+               (5,0.245)+-(0,0.068) (6,0.641)+-(0,0.083) (7,0.719)+-(0,0.074) (8,-0.759)+-(0,0.083)};
+\addlegendentry{measured}
+\addplot[only marks,mark=square,mark size=2.6pt,thick,elec]
+  coordinates {(1,1) (2,0) (3,1) (4,0) (5,0) (6,1) (7,1) (8,-1)};
+\addlegendentry{ideal ($\eta=1$)}
+\addplot[only marks,mark=diamond,mark size=3.2pt,thick,posc]
+  coordinates {(1,1) (2,0) (3,1) (4,0) (5,0.278) (6,0.722) (7,0.722) (8,-0.722)};
+\addlegendentry{fit ($\eta=0.85$, $\varphi=\pi$)}
+\end{groupplot}
+\end{tikzpicture}
+\caption{Left: $\chi^2$ of the joint weak values as a function of $\eta$ for $\varphi=\pi$; the shaded band is the switch efficiency quoted in the experiment. Right: measured weak values \cite{lundeen09} compared with the ideal model and with the fitted one.}
+\label{fig:fit}
+\end{figure}
+
+%-------------------------------------------------------------
+\section{But are weak values ``real''?}
+
+It's fair to say that not everyone agrees on what a weak value actually tells us about the particle. The debate started right after the original paper of Aharonov, Albert and Vaidman: Leggett \cite{leggett89} and Peres \cite{peres89} published critical comments, and the authors replied in the same issue \cite{av89reply}. As Vaidman summarizes it years later \cite{vaidman17}, the critics couldn't accept that the value associated to a physical quantity could be something different from one of its eigenvalues.
+
+The reading we have been using for Hardy's paradox, that $(\Pi_{w_-w_+})_w=-1$ tells us something about ``how many pairs'' there are in the outer paths, has also been criticized directly. Svensson \cite{svensson13} argues that interpreting weak values of occupation operators as actual occupations has no support in the basic axioms of quantum mechanics and leads to unreasonable results. One of his points is that the weak value depends as much on the postselected state as on the initial one, so it can't simply be a property that the particle carries from the start.
+
+Ferrie and Combes went even further \cite{ferrie14}. They built a classical model of a coin with preselection, postselection and a disturbing measurement, and found the same kind of anomalous values. Their conclusion is that anomalous weak values are not inherently quantum, but a statistical feature of postselecting with disturbance.
+
+Of course, the other side answered. Vaidman \cite{vaidman14} replied that a weak value is a property of a single pre- and postselected system, and that the coin example misunderstands the concept, and Aharonov and Rohrlich \cite{aharonov14} described the coin as a parody of a weak value rather than a classical analogue. The debate is still open.
+
+So what do we keep? What nobody discusses is the maths and the measured shifts of the pointer: the table of the experiment is what it is. What is discussed is the jump from ``on average the pointer moved like this in the selected runs'' to ``the particle \emph{was} like this''. That's why we have been careful to talk about the weak value of an occupation, and not about where the particle is. And, in a way, it's the same lesson as Hardy's paradox itself: the trouble always starts when we try to give a classical meaning to what happens between the preparation and the detection.
+
+%-------------------------------------------------------------
+\section{Conclusions}
+
+In this work we have studied a generalized version of Hardy's paradox, with arbitrary beam splitters and a partial annihilation described by $\eta$ and $\varphi$. The main results are the following:
+\begin{itemize}
+  \item The probability of the outcome $(D_-,D_+)$ among the surviving pairs is $\alpha^4\beta^4|\tau-1|^2/(1-\eta\alpha^4)$. For total annihilation this outcome contradicts local realism, and its probability is maximal when $\alpha^2$ equals the inverse of the golden ratio, reaching $P_{\max}\approx9\%$ (compared with $\frac{1}{12}$ in the symmetric case). For $\eta<1$ the outcome is still possible, but it no longer constitutes a strict paradox.
+  \item The interaction entangles the two particles whenever $\alpha\beta\neq0$ and $\tau\neq1$, with a concurrence of $\frac23$ in the ideal case. Entanglement is a necessary, but not sufficient, condition for the paradox.
+  \item The weak values of the occupations for the postselection $(D_-,D_+)$ depend only on $\tau$ and not on $\alpha$ or $\beta$. In the ideal case they confirm each statement of the paradox (electron in the middle $1$, positron in the middle $1$, pair in the middle $0$), and consistency is restored by the anomalous value $-1$ of the pair in the outer paths, made possible by the non-multiplicativity of weak values.
+  \item The numerical simulations reproduce all the analytic results up to machine precision, show the transition from the weak to the strong regime of a Gaussian pointer, recover the joint weak values from the correlation of two independent pointers, and quantify the compromise between statistical and systematic error in the number of runs needed.
+  \item The partial annihilation model reproduces the joint weak values measured by Lundeen and Steinberg with $\eta=0.852\,^{+0.049}_{-0.065}$ and $\varphi=\pi$, in agreement with the independently measured efficiency of their switch, while the remaining deviations in the completeness sums must come from other experimental imperfections.
+\end{itemize}
+Finally, the interpretation of weak values as properties of the particles remains under debate. What is beyond dispute is the mathematics and the measured shifts of the pointers, which turn Hardy's thought experiment into something that can be measured in the laboratory.
+
+%-------------------------------------------------------------
+\section{Outlook: relativity}
+
+So far we have seen that the predictions of quantum mechanics can't be reproduced by a theory that is local and realistic. But Hardy's original paper \cite{hardy92} doesn't stop there, and its title already gives a hint: it also talks about \emph{Lorentz-invariant} realistic theories. The two detections in our setup can be spacelike separated, so different observers can disagree about which particle went through its second beam splitter first, and our counterfactual chain (1)--(4) quietly assumed one order. Asking whether a realistic theory can give the same answer for every observer is the natural next step, and it's exactly what we will see in the next part.
+
+%-------------------------------------------------------------
+\appendix
+\section{MATLAB codes}\label{app:codes}
+
+The six codes use the same conventions as the main text: $\hbar=1$, the electron always written first, the outer path called $w$, $\ket{C}=\ket{\psi}$ and $\ket{D}=\beta\ket{u}-i\alpha\ket{w}$. Each one can be run on its own.
+
+\subsection{State evolution}
+\lstinputlisting{State_evolution.m}
+
+\subsection{Weak values}
+\lstinputlisting{Weak_values.m}
+
+\subsection{Gaussian pointer}
+\lstinputlisting{Gaussian_pointer.m}
+
+\subsection{Two pointers}
+\lstinputlisting{Two_pointers.m}
+
+\subsection{Monte Carlo}
+\lstinputlisting{Monte_Carlo.m}
+
+\subsection{Fit of the switch}
+\lstinputlisting{Fit_eta.m}
+
+%-------------------------------------------------------------
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{99}
+\bibitem{hardy92} L.~Hardy, \emph{Quantum mechanics, local realistic theories, and Lorentz-invariant realistic theories}, Phys.\ Rev.\ Lett.\ \textbf{68}, 2981--2984 (1992).
+\bibitem{aav88} Y.~Aharonov, D.~Z.~Albert and L.~Vaidman, \emph{How the result of a measurement of a component of the spin of a spin-1/2 particle can turn out to be 100}, Phys.\ Rev.\ Lett.\ \textbf{60}, 1351--1354 (1988).
+\bibitem{aharonov02} Y.~Aharonov, A.~Botero, S.~Popescu, B.~Reznik and J.~Tollaksen, \emph{Revisiting Hardy's paradox: counterfactual statements, real measurements, entanglement and weak values}, Phys.\ Lett.\ A \textbf{301}, 130--138 (2002).
+\bibitem{lundeen09} J.~S.~Lundeen and A.~M.~Steinberg, \emph{Experimental joint weak measurement on a photon pair as a probe of Hardy's paradox}, Phys.\ Rev.\ Lett.\ \textbf{102}, 020404 (2009).
+\bibitem{yokota09} K.~Yokota, T.~Yamamoto, M.~Koashi and N.~Imoto, \emph{Direct observation of Hardy's paradox by joint weak measurement with an entangled photon pair}, New J.\ Phys.\ \textbf{11}, 033011 (2009).
+\bibitem{resch04} K.~J.~Resch and A.~M.~Steinberg, \emph{Extracting joint weak values with local, single-particle measurements}, Phys.\ Rev.\ Lett.\ \textbf{92}, 130402 (2004).
+\bibitem{leggett89} A.~J.~Leggett, \emph{Comment on ``How the result of a measurement of a component of the spin of a spin-1/2 particle can turn out to be 100''}, Phys.\ Rev.\ Lett.\ \textbf{62}, 2325 (1989).
+\bibitem{peres89} A.~Peres, \emph{Quantum measurements with postselection}, Phys.\ Rev.\ Lett.\ \textbf{62}, 2326 (1989).
+\bibitem{av89reply} Y.~Aharonov and L.~Vaidman, \emph{Aharonov and Vaidman reply}, Phys.\ Rev.\ Lett.\ \textbf{62}, 2327 (1989).
+\bibitem{vaidman17} L.~Vaidman, \emph{Weak value controversy}, Phil.\ Trans.\ R.\ Soc.\ A \textbf{375}, 20160395 (2017).
+\bibitem{svensson13} B.~E.~Y.~Svensson, \emph{What is a quantum-mechanical ``weak value'' the value of?}, Found.\ Phys.\ \textbf{43}, 1193--1205 (2013).
+\bibitem{ferrie14} C.~Ferrie and J.~Combes, \emph{How the result of a single coin toss can turn out to be 100 heads}, Phys.\ Rev.\ Lett.\ \textbf{113}, 120404 (2014).
+\bibitem{vaidman14} L.~Vaidman, \emph{Comment on ``How the result of a single coin toss can turn out to be 100 heads''}, arXiv:1409.5386 (2014).
+\bibitem{aharonov14} Y.~Aharonov and D.~Rohrlich, \emph{Comment on `How the result of a single coin toss can turn out to be 100 heads'}, arXiv:1410.0381 (2014).
+\end{thebibliography}
+
+\end{document}
